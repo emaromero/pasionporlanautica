@@ -31,8 +31,10 @@ const Contacto = () => {
     ].filter(Boolean).join('\n');
 
     const whatsappUrl = 'https://wa.me/5491144702726?text=' + encodeURIComponent(message);
-    window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
-    setFormStatus('Se abrió WhatsApp con tu consulta preparada. Revisá el mensaje y presioná Enviar para contactarnos.');
+    const whatsappWindow = window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
+    setFormStatus(whatsappWindow
+      ? 'Se abrió WhatsApp con tu consulta preparada. Revisá el mensaje y presioná Enviar para contactarnos.'
+      : 'El navegador bloqueó la nueva pestaña. Permití las ventanas emergentes para abrir WhatsApp y enviar tu consulta.');
   };
 
   return (

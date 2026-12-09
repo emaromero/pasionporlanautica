@@ -14,7 +14,7 @@ const QuienSoy = () => {
         <meta name="robots" content="index, follow" />
         <meta property="og:title" content="Sobre Luis | Pasión por la Náutica" />
         <meta property="og:description" content="Experiencia y asesoramiento personal para acompañarte en el mundo náutico." />
-        <meta property="og:image" content="https://www.pasionporlanautica.com/assets/img/pasion-por-la-nautica.png" />
+        <meta property="og:image" content="https://www.pasionporlanautica.com/og-pasion-por-la-nautica.png" />
         <meta property="og:url" content="https://www.pasionporlanautica.com/quien-soy" />
         <meta property="og:type" content="website" />
         <meta property="og:locale" content="es_AR" />

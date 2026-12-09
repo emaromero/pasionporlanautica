@@ -254,7 +254,7 @@ const Products = () => {
             ) : selectedProduct ? (
               renderDetails(selectedProduct)
             ) : requestedId ? (
-              <div className="error-state">No encontramos esa embarcación. Volvé al catálogo para ver las opciones disponibles.</div>
+              <div className="error-state">No encontramos esa embarcación. <button type="button" className="product-back" onClick={backToCatalog}>Volver al catálogo</button></div>
             ) : filteredProducts.length ? (
               <div className="boat-grid">
                 {filteredProducts.map((product) => (

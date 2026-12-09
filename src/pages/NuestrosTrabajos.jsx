@@ -51,7 +51,7 @@ const NuestrosTrabajos = () => {
         />
         <meta
           property="og:image"
-          content="https://www.pasionporlanautica.com/assets/img/pasion-por-la-nautica.png"
+          content="https://www.pasionporlanautica.com/og-pasion-por-la-nautica.png"
         />
         <meta property="og:url" content="https://www.pasionporlanautica.com/nuestros-trabajos" />
         <meta property="og:type" content="website" />
@@ -67,7 +67,7 @@ const NuestrosTrabajos = () => {
         />
         <meta
           name="twitter:image"
-          content="https://www.pasionporlanautica.com/assets/img/pasion-por-la-nautica.png"
+          content="https://www.pasionporlanautica.com/og-pasion-por-la-nautica.png"
         />
         <link rel="canonical" href="https://www.pasionporlanautica.com/nuestros-trabajos" />
         <link rel="icon" type="image/png" href="/assets/img/pasionporlanauticafavicon.png" />

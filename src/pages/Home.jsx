@@ -64,7 +64,7 @@ const Home = () => {
         <meta name="robots" content="index, follow" />
         <meta property="og:title" content="Pasión por la Náutica | Experiencia que te acompaña" />
         <meta property="og:description" content="Embarcaciones, asesoramiento y servicios náuticos en San Fernando. Más de 40 años de experiencia." />
-        <meta property="og:image" content="https://www.pasionporlanautica.com/assets/img/pasion-por-la-nautica.png" />
+        <meta property="og:image" content="https://www.pasionporlanautica.com/og-pasion-por-la-nautica.png" />
         <meta property="og:url" content="https://www.pasionporlanautica.com/" />
         <meta property="og:type" content="website" />
         <meta property="og:locale" content="es_AR" />

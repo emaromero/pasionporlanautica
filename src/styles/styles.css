@@ -562,6 +562,11 @@ main {
 }
 
 .boat-card {
+  width: 100%;
+  text-align: left;
+  cursor: pointer;
+  color: inherit;
+  font-family: inherit;
   overflow: hidden;
   border: 1px solid #e5edf1;
   border-radius: var(--radius);
