@@ -24,14 +24,6 @@ const QuienSoy = () => {
       <Header />
 
       <main>
-        <section className="page-hero">
-          <div className="site-container">
-            <p className="eyebrow">Una vida dedicada a la náutica</p>
-            <h1>Experiencia que se construye navegando</h1>
-            <p>Conocé la historia, el oficio y la pasión que están detrás de Pasión por la Náutica.</p>
-          </div>
-        </section>
-
         <section className="about-section section-space">
           <div className="site-container">
             <div className="row align-items-center g-5">
@@ -39,16 +31,15 @@ const QuienSoy = () => {
                 <img src={aboutImage} className="img-fluid" alt="Embarcación de la selección de Pasión por la Náutica" loading="lazy" />
               </div>
               <div className="col-lg-6">
-                <p className="eyebrow">Hola, soy Luis Antonio</p>
-                <h2 className="mb-4">Más de 40 años en el mundo de la náutica</h2>
+                <h2 className="mb-4">Te cuento quién soy</h2>
                 <p>
                   Con más de 40 años de experiencia en el apasionante mundo de la náutica, he dedicado mi vida a perfeccionar cada área que compone este universo. Desde la construcción de embarcaciones hasta su mantenimiento integral, mi recorrido abarca un conocimiento profundo y práctico en carpintería naval, pintura, electricidad, mecánica y más.
                 </p>
                 <p>
-                  Mi formación se construyó a través del trabajo constante y la pasión por el oficio. Conozco cada rincón de una embarcación porque he trabajado en todos ellos: desde su estructura hasta los detalles de tapicería o lonería. Este recorrido me permite ofrecer un servicio técnico de calidad y asesorarte con confianza si estás buscando comprar o vender una embarcación.
+                  Mi formación ha sido forjada a través del trabajo constante y la pasión por el oficio. Conozco cada rincón de una embarcación porque he trabajado en todos ellos: desde su estructura hasta los detalles más finos de tapicería o lonería. Este dominio me permite no solo garantizar un servicio técnico de calidad, sino también asesorarte con total confianza si estás buscando comprar o vender una embarcación.
                 </p>
                 <p>
-                  Mi misión es ayudarte a concretar tus proyectos en el agua, ya sea manteniendo, mejorando o eligiendo la embarcación adecuada para vos. Porque más que una inversión, una embarcación es un estilo de vida. Acompañarte en ese camino es, para mí, una verdadera pasión por la náutica.
+                  Mi misión es ayudarte a concretar tus sueños en el agua, ya sea construyendo, manteniendo o eligiendo la embarcación perfecta para vos. Porque más que una inversión, una embarcación es un estilo de vida. Y acompañarte en ese camino es, para mí, una verdadera pasión por la náutica.
                 </p>
                 <a href="https://wa.me/5491144702726?text=Hola%20Luis%2C%20quisiera%20hacerte%20una%20consulta." className="button-primary mt-3" target="_blank" rel="noopener noreferrer">
                   Hablemos <i className="fas fa-arrow-right" aria-hidden="true"></i>
@@ -62,7 +53,7 @@ const QuienSoy = () => {
           <div className="site-container">
             <div className="section-heading">
               <p className="eyebrow">Trayectoria y compromiso</p>
-              <h2>Una experiencia integral</h2>
+              <h2>Mi Experiencia</h2>
               <p>Conocimiento técnico y mirada comercial para acompañarte en cada etapa.</p>
             </div>
             <div className="row text-center g-3">
@@ -80,8 +71,8 @@ const QuienSoy = () => {
               </div>
               <div className="col-md-4">
                 <div className="experience-item">
-                  <h3 className="experience-number">1 a 1</h3>
-                  <p>Asesoramiento cercano y personalizado para cada proyecto.</p>
+                  <h3 className="experience-number">100%</h3>
+                  <p>Compromiso con la satisfacción del cliente.</p>
                 </div>
               </div>
             </div>
