@@ -5,7 +5,6 @@ import Header from '../components/Header';
 import Footer from '../components/Footer';
 import WhatsAppButton from '../components/WhatsAppButton';
 import '../styles/styles.css';
-import 'bootstrap/dist/css/bootstrap.min.css';
 
 // Importaciones de imágenes por sección
 import Pintura1 from '../assets/img/pintura-1.png';
@@ -36,7 +35,7 @@ const NuestrosTrabajos = () => {
         <title>Pasión por la Náutica - Nuestros Trabajos y Servicios</title>
         <meta
           name="description"
-          content="Descubre los servicios de Pasión por la Náutica: pintura, mecánica, lonería, tapicería, electricidad y reparaciones para embarcaciones en San Fernando."
+          content="Descubrí los servicios de Pasión por la Náutica: pintura, mecánica, lonería, tapicería, electricidad y reparaciones para embarcaciones en San Fernando."
         />
         <meta
           name="keywords"
@@ -71,26 +70,22 @@ const NuestrosTrabajos = () => {
         />
         <link rel="canonical" href="https://www.pasionporlanautica.com/nuestros-trabajos" />
         <link rel="icon" type="image/png" href="/pasion-favicon.png" />
-        <link
-          href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;700&display=swap"
-          rel="stylesheet"
-        />
       </Helmet>
 
       <Header />
 
       <main>
         <motion.section
-          className="hero-section py-5 text-center"
-          style={{ backgroundColor: '#01497C', color: '#fff' }}
+          className="page-hero"
           variants={sectionVariants}
           initial="hidden"
           animate="visible"
         >
-          <Container>
-            <h1 className="display-4 font-weight-bold">Nuestros Trabajos</h1>
-            <p className="lead">Descubre los servicios que ofrecemos con pasión y profesionalismo.</p>
-          </Container>
+          <div className="site-container">
+            <p className="eyebrow">Servicios náuticos</p>
+            <h1>Experiencia y cuidado para tu embarcación</h1>
+            <p>Conocé los trabajos que realizamos para mantener, renovar y preparar tu embarcación.</p>
+          </div>
         </motion.section>
 
         <motion.section
@@ -108,13 +103,13 @@ const NuestrosTrabajos = () => {
                 <Col lg={6} md={12} className="mb-4 mb-lg-0">
                   <Carousel id="pinturaCarousel" controls={true}>
                     <Carousel.Item>
-                      <img src={Pintura1} className="d-block w-100 work-img" alt="Pintura náutica profesional 1" />
+                      <img src={Pintura1} className="d-block w-100 work-img" loading="lazy" decoding="async" alt="Pintura náutica profesional 1" />
                     </Carousel.Item>
                     <Carousel.Item>
-                      <img src={Pintura2} className="d-block w-100 work-img" alt="Pintura náutica profesional 2" />
+                      <img src={Pintura2} className="d-block w-100 work-img" loading="lazy" decoding="async" alt="Pintura náutica profesional 2" />
                     </Carousel.Item>
                     <Carousel.Item>
-                      <img src={Pintura3} className="d-block w-100 work-img" alt="Pintura náutica profesional 3" />
+                      <img src={Pintura3} className="d-block w-100 work-img" loading="lazy" decoding="async" alt="Pintura náutica profesional 3" />
                     </Carousel.Item>
                   </Carousel>
                 </Col>
@@ -135,13 +130,13 @@ const NuestrosTrabajos = () => {
                 <Col lg={6} md={12} className="mb-4 mb-lg-0">
                   <Carousel id="mecanicaCarousel" controls={true}>
                     <Carousel.Item>
-                      <img src={Mecanica1} className="d-block w-100 work-img" alt="Mecánica náutica 1" />
+                      <img src={Mecanica1} className="d-block w-100 work-img" loading="lazy" decoding="async" alt="Mecánica náutica 1" />
                     </Carousel.Item>
                     <Carousel.Item>
-                      <img src={Mecanica2} className="d-block w-100 work-img" alt="Mecánica náutica 2" />
+                      <img src={Mecanica2} className="d-block w-100 work-img" loading="lazy" decoding="async" alt="Mecánica náutica 2" />
                     </Carousel.Item>
                     <Carousel.Item>
-                      <img src={Mecanica3} className="d-block w-100 work-img" alt="Mecánica náutica 3" />
+                      <img src={Mecanica3} className="d-block w-100 work-img" loading="lazy" decoding="async" alt="Mecánica náutica 3" />
                     </Carousel.Item>
                   </Carousel>
                 </Col>
@@ -162,13 +157,13 @@ const NuestrosTrabajos = () => {
                 <Col lg={6} md={12} className="mb-4 mb-lg-0">
                   <Carousel id="loneriaCarousel" controls={true}>
                     <Carousel.Item>
-                      <img src={LoneriaTapiceria1} className="d-block w-100 work-img" alt="Lonería y tapicería náutica 1" />
+                      <img src={LoneriaTapiceria1} className="d-block w-100 work-img" loading="lazy" decoding="async" alt="Lonería y tapicería náutica 1" />
                     </Carousel.Item>
                     <Carousel.Item>
-                      <img src={LoneriaTapiceria2} className="d-block w-100 work-img" alt="Lonería y tapicería náutica 2" />
+                      <img src={LoneriaTapiceria2} className="d-block w-100 work-img" loading="lazy" decoding="async" alt="Lonería y tapicería náutica 2" />
                     </Carousel.Item>
                     <Carousel.Item>
-                      <img src={LoneriaTapiceria3} className="d-block w-100 work-img" alt="Lonería y tapicería náutica 3" />
+                      <img src={LoneriaTapiceria3} className="d-block w-100 work-img" loading="lazy" decoding="async" alt="Lonería y tapicería náutica 3" />
                     </Carousel.Item>
                   </Carousel>
                 </Col>
@@ -189,13 +184,13 @@ const NuestrosTrabajos = () => {
                 <Col lg={6} md={12} className="mb-4 mb-lg-0">
                   <Carousel id="electricidadCarousel" controls={true}>
                     <Carousel.Item>
-                      <img src={Electricidad1} className="d-block w-100 work-img" alt="Electricidad náutica 1" />
+                      <img src={Electricidad1} className="d-block w-100 work-img" loading="lazy" decoding="async" alt="Electricidad náutica 1" />
                     </Carousel.Item>
                     <Carousel.Item>
-                      <img src={Electricidad2} className="d-block w-100 work-img" alt="Electricidad náutica 2" />
+                      <img src={Electricidad2} className="d-block w-100 work-img" loading="lazy" decoding="async" alt="Electricidad náutica 2" />
                     </Carousel.Item>
                     <Carousel.Item>
-                      <img src={Electricidad3} className="d-block w-100 work-img" alt="Electricidad náutica 3" />
+                      <img src={Electricidad3} className="d-block w-100 work-img" loading="lazy" decoding="async" alt="Electricidad náutica 3" />
                     </Carousel.Item>
                   </Carousel>
                 </Col>
@@ -216,10 +211,10 @@ const NuestrosTrabajos = () => {
                 <Col lg={6} md={12} className="mb-4 mb-lg-0">
                   <Carousel id="serviceCarousel" controls={true}>
                     <Carousel.Item>
-                      <img src={Service1} className="d-block w-100 work-img" alt="Service y reparaciones náuticas 1" />
+                      <img src={Service1} className="d-block w-100 work-img" loading="lazy" decoding="async" alt="Service y reparaciones náuticas 1" />
                     </Carousel.Item>
                     <Carousel.Item>
-                      <img src={Service2} className="d-block w-100 work-img" alt="Service y reparaciones náuticas 2" />
+                      <img src={Service2} className="d-block w-100 work-img" loading="lazy" decoding="async" alt="Service y reparaciones náuticas 2" />
                     </Carousel.Item>
                   </Carousel>
                 </Col>
