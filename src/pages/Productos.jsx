@@ -196,7 +196,7 @@ const Products = () => {
         <meta name="robots" content="index, follow" />
         <meta property="og:title" content="Embarcaciones en venta | Pasión por la Náutica" />
         <meta property="og:description" content="Encontrá tu próxima embarcación con asesoramiento náutico personalizado." />
-        <meta property="og:image" content="https://www.pasionporlanautica.com/assets/img/pasion-por-la-nautica.png" />
+        <meta property="og:image" content="https://www.pasionporlanautica.com/og-pasion-por-la-nautica.png" />
         <meta property="og:url" content="https://www.pasionporlanautica.com/productos" />
         <meta property="og:type" content="website" />
         <meta property="og:locale" content="es_AR" />

@@ -12,7 +12,7 @@ import Pintura1 from '../assets/img/pintura-1.png';
 import Pintura2 from '../assets/img/pintura-2.png';
 import Pintura3 from '../assets/img/pintura-3.png';
 import Mecanica1 from '../assets/img/mecanica-1.png';
-import Mecanica2 from '../assets/img/mecanica-1.png';
+import Mecanica2 from '../assets/img/mecanica-2.png';
 import Mecanica3 from '../assets/img/mecanica-3.png';
 import LoneriaTapiceria1 from '../assets/img/loneria-tapiceria-1.png';
 import LoneriaTapiceria2 from '../assets/img/loneria-tapiceria-2.png';
@@ -70,8 +70,7 @@ const NuestrosTrabajos = () => {
           content="https://www.pasionporlanautica.com/og-pasion-por-la-nautica.png"
         />
         <link rel="canonical" href="https://www.pasionporlanautica.com/nuestros-trabajos" />
-        <link rel="icon" type="image/png" href="/assets/img/pasionporlanauticafavicon.png" />
-        <link rel="apple-touch-icon" href="/assets/img/pasionporlanauticafavicon.png" />
+        <link rel="icon" type="image/png" href="/favicon.ico" />
         <link
           href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;700&display=swap"
           rel="stylesheet"

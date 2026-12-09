@@ -45,7 +45,7 @@ const Contacto = () => {
         <meta name="robots" content="index, follow" />
         <meta property="og:title" content="Contacto | Pasión por la Náutica" />
         <meta property="og:description" content="Hablemos sobre tu próxima embarcación o el servicio náutico que necesitás." />
-        <meta property="og:image" content="https://www.pasionporlanautica.com/assets/img/pasion-por-la-nautica.png" />
+        <meta property="og:image" content="https://www.pasionporlanautica.com/og-pasion-por-la-nautica.png" />
         <meta property="og:url" content="https://www.pasionporlanautica.com/contacto" />
         <meta property="og:type" content="website" />
         <meta property="og:locale" content="es_AR" />
