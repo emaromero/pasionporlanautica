@@ -83,7 +83,7 @@ export async function loadProducts() {
       category: (item.Category || '').toLowerCase().trim(),
       description: item.Description || '',
       images: item.Images
-        ? item.Images.replace(/\\r/g, '').split(',').map((image) => image.trim()).filter(Boolean)
+        ? item.Images.replace(/\r/g, '').split(',').map((image) => image.trim()).filter(Boolean)
         : [],
       brand: item.Brand || '',
       model: item.Model || '',
