@@ -5,10 +5,10 @@ import '../styles/styles.css';
 
 const navigation = [
   { label: 'Inicio', to: '/', end: true },
-  { label: 'Embarcaciones', to: '/productos' },
-  { label: 'Servicios', to: '/nuestros-trabajos' },
-  { label: 'Sobre Luis', to: '/quien-soy' },
+  { label: 'Productos', to: '/productos' },
   { label: 'Contacto', to: '/contacto' },
+  { label: 'Quién soy', to: '/quien-soy' },
+  { label: 'Nuestros trabajos', to: '/nuestros-trabajos' },
 ];
 
 const Header = () => {
@@ -18,17 +18,9 @@ const Header = () => {
 
   return (
     <header className="site-header">
-      <div className="header-topline">
-        <div className="site-container header-topline-inner">
-          <span><i className="fas fa-location-dot" aria-hidden="true"></i> San Fernando, Buenos Aires</span>
-          <a href="tel:+5491144702726"><i className="fas fa-phone" aria-hidden="true"></i> Atención personalizada · +54 9 11 4470-2726</a>
-        </div>
-      </div>
-
       <div className="site-container header-main">
         <NavLink to="/" className="brand-link" onClick={closeMenu} aria-label="Pasión por la Náutica, inicio">
           <img src={logo} alt="Pasión por la Náutica" className="brand-logo" />
-          <span className="brand-caption">Venta · Servicios · Asesoramiento</span>
         </NavLink>
 
         <button
@@ -54,9 +46,6 @@ const Header = () => {
               {item.label}
             </NavLink>
           ))}
-          <NavLink to="/contacto" className="nav-cta" onClick={closeMenu}>
-            Hablemos <i className="fas fa-arrow-right" aria-hidden="true"></i>
-          </NavLink>
         </nav>
       </div>
     </header>
