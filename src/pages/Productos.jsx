@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
-import { useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import Header from '../components/Header';
 import Footer from '../components/Footer';
 import WhatsAppButton from '../components/WhatsAppButton';
@@ -98,11 +98,6 @@ const Products = () => {
 
   const changeCategory = (nextCategory) => {
     setSearchParams(nextCategory === 'all' ? {} : { category: nextCategory });
-  };
-
-  const openProduct = (product) => {
-    const nextCategory = categories.some((item) => item.id === product.category) ? product.category : 'all';
-    setSearchParams(nextCategory === 'all' ? { id: product.id } : { category: nextCategory, id: product.id });
   };
 
   const backToCatalog = () => {
@@ -271,7 +266,7 @@ const Products = () => {
             ) : filteredProducts.length ? (
               <div className="boat-grid">
                 {filteredProducts.map((product) => (
-                  <button type="button" className="boat-card" key={product.id} onClick={() => openProduct(product)}>
+                  <Link to={'/productos?id=' + encodeURIComponent(product.id)} className="boat-card" key={product.id}>
                     <div className="boat-card-image">
                       <img
                         src={product.images[0] || fallbackByCategory[product.category] || fallbackCruceros}
@@ -285,7 +280,7 @@ const Products = () => {
                       <h3>{product.title}</h3>
                       <span className="boat-card-link">Ver detalles <i className="fas fa-arrow-right" aria-hidden="true"></i></span>
                     </div>
-                  </button>
+                  </Link>
                 ))}
               </div>
             ) : (
