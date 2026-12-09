@@ -33,5 +33,7 @@ jobs:
             console.log(`${name} | severity=${vulnerability.severity} | direct=${vulnerability.isDirect} | fix=${JSON.stringify(vulnerability.fixAvailable)}`);
           }
           NODE
+      - name: Test catalog parser
+        run: npm test -- --watchAll=false --runInBand src/utils/catalog.test.js
       - name: Build production bundle
         run: npm run build
