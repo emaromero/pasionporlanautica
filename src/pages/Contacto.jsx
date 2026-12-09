@@ -16,18 +16,27 @@ const Contacto = () => {
 
   const handleChange = (event) => {
     const field = event.target.name;
+    setFormStatus(null);
     setFormData((current) => ({ ...current, [field]: event.target.value }));
   };
 
   const handleSubmit = (event) => {
     event.preventDefault();
 
+    const name = formData.name.trim();
+    const query = formData.message.trim();
+    if (!name || !query) {
+      setFormStatus({ type: 'warning', message: 'Completá tu nombre y tu consulta.' });
+      event.currentTarget.elements.namedItem(!name ? 'name' : 'message').focus();
+      return;
+    }
+
     const message = [
       'Hola Luis, quisiera hacer una consulta.',
-      'Nombre: ' + formData.name,
-      formData.phone ? 'Teléfono: ' + formData.phone : '',
+      'Nombre: ' + name,
+      formData.phone.trim() ? 'Teléfono: ' + formData.phone.trim() : '',
       formData.email ? 'Email: ' + formData.email : '',
-      'Consulta: ' + formData.message,
+      'Consulta: ' + query,
     ].filter(Boolean).join('\n');
 
     const whatsappUrl = 'https://wa.me/5491144702726?text=' + encodeURIComponent(message);
@@ -36,7 +45,7 @@ const Contacto = () => {
       whatsappWindow.opener = null;
       setFormStatus({ type: 'success', message: 'Se abrió WhatsApp con tu consulta preparada. Revisá el mensaje y presioná Enviar para contactarnos.' });
     } else {
-      setFormStatus({ type: 'warning', message: 'El navegador bloqueó la nueva pestaña. Permití las ventanas emergentes para abrir WhatsApp y enviar tu consulta.' });
+      setFormStatus({ type: 'warning', message: 'Podés abrir WhatsApp con tu consulta desde este enlace.', url: whatsappUrl });
     }
   };
 
@@ -121,7 +130,12 @@ const Contacto = () => {
                 </div>
               </form>
 
-              {formStatus && <p className={`alert alert-${formStatus.type} mt-3 mb-0`} role="status">{formStatus.message}</p>}
+              {formStatus && (
+                <p className={`alert alert-${formStatus.type} mt-3 mb-0`} role="status">
+                  {formStatus.message}
+                  {formStatus.url && <> <a href={formStatus.url} className="alert-link">Abrir WhatsApp</a></>}
+                </p>
+              )}
             </div>
           </div>
         </section>

@@ -1,16 +1,23 @@
-import { lazy, Suspense } from 'react';
-import { Routes, Route, Link } from 'react-router-dom';
+import { lazy, Suspense, useEffect } from 'react';
+import { Routes, Route, Link, useLocation } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import Home from './pages/Home';
-const Productos = lazy(() => import('./pages/Productos'));
-const Contacto = lazy(() => import('./pages/Contacto'));
-const QuienSoy = lazy(() => import('./pages/QuienSoy'));
-const NuestrosTrabajos = lazy(() => import('./pages/NuestrosTrabajos'));
 import Header from './components/Header';
 import Footer from './components/Footer';
 import WhatsAppButton from './components/WhatsAppButton';
 
+const Productos = lazy(() => import('./pages/Productos'));
+const Contacto = lazy(() => import('./pages/Contacto'));
+const QuienSoy = lazy(() => import('./pages/QuienSoy'));
+const NuestrosTrabajos = lazy(() => import('./pages/NuestrosTrabajos'));
+
 function App() {
+  const { pathname } = useLocation();
+
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [pathname]);
+
   return (
     <Suspense fallback={<main className="loading-state" role="status">Cargando página…</main>}>
     <Routes>

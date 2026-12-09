@@ -78,7 +78,7 @@ const Home = () => {
           <div className="home-hero-media">
             <picture>
               <source media="(max-width: 600px)" srcSet={heroMobileImage} />
-              <img src={heroImage} alt="Embarcación navegando, Pasión por la Náutica" fetchPriority="high" decoding="async" />
+              <img src={heroImage} alt="Embarcación navegando, Pasión por la Náutica" fetchpriority="high" decoding="async" />
             </picture>
           </div>
           <div className="home-hero-overlay"></div>
