@@ -147,6 +147,7 @@ const Products = () => {
   const seoImage = selectedProduct && selectedProduct.images[0] && selectedProduct.images[0].startsWith('http')
     ? selectedProduct.images[0]
     : 'https://www.pasionporlanautica.com/og-pasion-por-la-nautica.png';
+  const relatedExists = selectedProduct && products.some(p => p.id !== selectedProduct.id && p.category === selectedProduct.category);
   const seoUrl = selectedProduct
     ? 'https://www.pasionporlanautica.com/productos?id=' + encodeURIComponent(selectedProduct.id)
     : 'https://www.pasionporlanautica.com/productos';
@@ -238,6 +239,16 @@ const Products = () => {
               <button type="button" className="share-boat" onClick={shareProduct}><i className="fas fa-share-nodes" aria-hidden="true"></i> Compartir ficha</button>
               {shareStatus && <p role="status" className="product-contact-note">{shareStatus}</p>}
               <p className="product-contact-note">Te responderemos para ampliar la información y coordinar una consulta.</p>
+              {relatedExists && <section className="related-boats" aria-label="Otras embarcaciones similares">
+                <h2 className="h5">También te puede interesar</h2>
+                {products.filter(p => p.id !== product.id && p.category === product.category).slice(0,3).map(p => (
+                  <Link key={p.id} to={'/productos?id=' + encodeURIComponent(p.id)} className="related-boat">
+                    <img src={p.images[0] || fallbackByCategory[p.category] || fallbackCruceros} alt="" loading="lazy" onError={imageError} />
+                    <span>{p.title}</span>
+                    <i className="fas fa-arrow-right" aria-hidden="true"></i>
+                  </Link>
+                ))}
+              </section>}
             </div>
           </div>
         </div>
