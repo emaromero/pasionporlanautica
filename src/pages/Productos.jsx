@@ -109,6 +109,19 @@ const Products = () => {
     setSearchParams(category === 'all' ? {} : { category });
   };
 
+  const seoTitle = selectedProduct
+    ? selectedProduct.title + ' | Pasión por la Náutica'
+    : 'Embarcaciones en venta | Pasión por la Náutica';
+  const seoDescription = selectedProduct
+    ? (cleanDescription(selectedProduct.description).slice(0, 155) || 'Consultá por esta embarcación y recibí asesoramiento personalizado en San Fernando.')
+    : 'Explorá cruceros, lanchas, motos acuáticas y accesorios. Catálogo de Pasión por la Náutica en San Fernando, Buenos Aires.';
+  const seoImage = selectedProduct && selectedProduct.images[0] && selectedProduct.images[0].startsWith('http')
+    ? selectedProduct.images[0]
+    : 'https://www.pasionporlanautica.com/og-pasion-por-la-nautica.png';
+  const seoUrl = selectedProduct
+    ? 'https://www.pasionporlanautica.com/productos?id=' + encodeURIComponent(selectedProduct.id)
+    : 'https://www.pasionporlanautica.com/productos';
+
   const renderDetails = (product) => {
     const images = product.images.length ? product.images : [fallbackByCategory[product.category] || fallbackCruceros];
     const specs = [
@@ -191,16 +204,16 @@ const Products = () => {
   return (
     <>
       <Helmet>
-        <title>Embarcaciones en venta | Pasión por la Náutica</title>
-        <meta name="description" content="Explorá cruceros, lanchas, motos acuáticas y accesorios. Catálogo de Pasión por la Náutica en San Fernando, Buenos Aires." />
+        <title>{seoTitle}</title>
+        <meta name="description" content={seoDescription} />
         <meta name="robots" content="index, follow" />
-        <meta property="og:title" content="Embarcaciones en venta | Pasión por la Náutica" />
-        <meta property="og:description" content="Encontrá tu próxima embarcación con asesoramiento náutico personalizado." />
-        <meta property="og:image" content="https://www.pasionporlanautica.com/og-pasion-por-la-nautica.png" />
-        <meta property="og:url" content="https://www.pasionporlanautica.com/productos" />
+        <meta property="og:title" content={seoTitle} />
+        <meta property="og:description" content={seoDescription} />
+        <meta property="og:image" content={seoImage} />
+        <meta property="og:url" content={seoUrl} />
         <meta property="og:type" content="website" />
         <meta property="og:locale" content="es_AR" />
-        <link rel="canonical" href="https://www.pasionporlanautica.com/productos" />
+        <link rel="canonical" href={seoUrl} />
       </Helmet>
 
       <Header />
