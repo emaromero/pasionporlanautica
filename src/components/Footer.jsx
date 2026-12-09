@@ -60,7 +60,7 @@ const Footer = () => {
       <div className="footer-bottom">
         <div className="site-container footer-bottom-inner">
           <span>© {new Date().getFullYear()} Pasión por la Náutica. Todos los derechos reservados.</span>
-          <a href="https://cloverdigital.vercel.app/" target="_blank" rel="noopener noreferrer">Diseño y desarrollo por Clover Digital</a>
+          <a href="https://cloverdigital.com.ar/" target="_blank" rel="noopener noreferrer">Diseño y desarrollo por Clover Digital</a>
         </div>
       </div>
     </footer>
