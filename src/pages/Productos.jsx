@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { Link, useSearchParams } from 'react-router-dom';
 import Header from '../components/Header';
@@ -42,6 +42,15 @@ const cleanDescription = (description) => (description || '')
   .replace(/&amp;/gi, '&')
   .trim();
 
+const normalize = (value) => String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+const imageError = (event) => {
+  const img = event.currentTarget;
+  if (!img.dataset.failed) {
+    img.dataset.failed = 'true';
+    img.src = fallbackCruceros;
+  }
+};
+
 const Products = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const [products, setProducts] = useState([]);
@@ -49,6 +58,11 @@ const Products = () => {
   const [error, setError] = useState('');
   const [search, setSearch] = useState('');
   const [selectedImage, setSelectedImage] = useState(0);
+  const [brand, setBrand] = useState('');
+  const [year, setYear] = useState('');
+  const [sort, setSort] = useState('default');
+  const [shareStatus, setShareStatus] = useState('');
+  const gallery = useRef(null);
 
   const requestedId = searchParams.get('id');
   const selectedProduct = useMemo(
@@ -63,15 +77,22 @@ const Products = () => {
       ? selectedProduct.category
       : 'all';
 
-  const filteredProducts = useMemo(() => {
-    const normalizedSearch = search.trim().toLowerCase();
+  const available = products.filter(p => category === 'all' || p.category === category);
+  const brands = [...new Set(available.map(p => p.brand).filter(Boolean))].sort((a,b) => a.localeCompare(b,'es'));
+  const years = [...new Set(available.map(p => p.year).filter(Boolean))].sort((a,b) => b.localeCompare(a,'es',{numeric:true}));
 
-    return products.filter((product) => {
+  const filteredProducts = useMemo(() => {
+    const terms = normalize(search).split(/\s+/).filter(Boolean);
+
+    const result = products.filter((product) => {
       const matchesCategory = category === 'all' || product.category === category;
-      const searchableText = [product.title, product.brand, product.model, product.description].join(' ').toLowerCase();
-      return matchesCategory && (!normalizedSearch || searchableText.includes(normalizedSearch));
+      const searchableText = normalize([product.title, product.brand, product.model, product.description, product.year, product.engineBrand].join(' '));
+      return matchesCategory && (!brand || product.brand === brand) && (!year || product.year === year) && terms.every(term => searchableText.includes(term));
     });
-  }, [products, category, search]);
+    if (sort === 'name') result.sort((a,b) => a.title.localeCompare(b.title,'es'));
+    if (sort === 'year') result.sort((a,b) => (Number(b.year)||0)-(Number(a.year)||0));
+    return result;
+  }, [products, category, search, brand, year, sort]);
 
   useEffect(() => {
     let isMounted = true;
@@ -94,14 +115,27 @@ const Products = () => {
 
   useEffect(() => {
     setSelectedImage(0);
+    setShareStatus('');
+    window.scrollTo(0, 0);
   }, [requestedId]);
 
   const changeCategory = (nextCategory) => {
+    setBrand('');
+    setYear('');
     setSearchParams(nextCategory === 'all' ? {} : { category: nextCategory });
   };
 
   const backToCatalog = () => {
     setSearchParams(category === 'all' ? {} : { category });
+  };
+
+  const shareProduct = async () => {
+    const url = new URL('/productos?id=' + encodeURIComponent(selectedProduct.id), window.location.origin).href;
+    try {
+      if (navigator.share) await navigator.share({title: selectedProduct.title, url});
+      else if (navigator.clipboard) { await navigator.clipboard.writeText(url); setShareStatus('Enlace copiado'); }
+      else setShareStatus(url);
+    } catch (err) { if (err.name !== 'AbortError') setShareStatus(url); }
   };
 
   const seoTitle = selectedProduct
@@ -145,9 +179,22 @@ const Products = () => {
 
           <div className="product-detail-layout">
             <div>
-              <div className="product-gallery-main">
-                <img src={images[selectedImage] || images[0]} alt={product.title + ' - fotografía ' + (selectedImage + 1)} />
-              </div>
+              <button type="button" className="product-gallery-main gallery-launch" onClick={() => gallery.current?.showModal()} aria-label="Ampliar fotografía">
+                <img src={images[selectedImage] || images[0]} alt={product.title + ' - fotografía ' + (selectedImage + 1)} onError={imageError} />
+                <span className="gallery-expand">Ampliar · {selectedImage + 1}/{images.length}</span>
+              </button>
+              <dialog ref={gallery} className="boat-lightbox" onKeyDown={event => {
+                if (event.key === 'ArrowRight') setSelectedImage(i => (i + 1) % images.length);
+                if (event.key === 'ArrowLeft') setSelectedImage(i => (i + images.length - 1) % images.length);
+              }}>
+                <button type="button" className="gallery-close" onClick={() => gallery.current.close()} aria-label="Cerrar galería">×</button>
+                <img src={images[selectedImage] || images[0]} alt={product.title} onError={imageError} />
+                <div className="gallery-controls">
+                  <button type="button" onClick={() => setSelectedImage(i => (i + images.length - 1) % images.length)} aria-label="Foto anterior">←</button>
+                  <span>{selectedImage + 1} / {images.length}</span>
+                  <button type="button" onClick={() => setSelectedImage(i => (i + 1) % images.length)} aria-label="Foto siguiente">→</button>
+                </div>
+              </dialog>
               {images.length > 1 && (
                 <div className="product-gallery-thumbs" aria-label="Más fotografías de la embarcación">
                   {images.map((image, index) => (
@@ -188,6 +235,8 @@ const Products = () => {
               <a className="button-whatsapp" href={'https://wa.me/5491144702726?text=' + whatsappMessage} target="_blank" rel="noopener noreferrer">
                 <i className="fab fa-whatsapp" aria-hidden="true"></i> Consultar por esta embarcación
               </a>
+              <button type="button" className="share-boat" onClick={shareProduct}><i className="fas fa-share-nodes" aria-hidden="true"></i> Compartir ficha</button>
+              {shareStatus && <p role="status" className="product-contact-note">{shareStatus}</p>}
               <p className="product-contact-note">Te responderemos para ampliar la información y coordinar una consulta.</p>
             </div>
           </div>
@@ -214,13 +263,13 @@ const Products = () => {
       <Header />
 
       <main>
-        <section className="page-hero">
+        {!selectedProduct && <section className="page-hero">
           <div className="site-container">
             <p className="eyebrow">Catálogo de embarcaciones</p>
             <h1>Encontrá tu próxima forma de navegar</h1>
             <p>Explorá las opciones disponibles y consultanos para recibir asesoramiento personalizado.</p>
           </div>
-        </section>
+        </section>}
 
         <section className="section-space">
           <div className="site-container">
@@ -251,6 +300,12 @@ const Products = () => {
                     />
                   </label>
                 </div>
+                <div className="catalog-refine">
+                  <label>Marca<select value={brand} onChange={e => setBrand(e.target.value)}><option value="">Todas</option>{brands.map(b => <option key={b}>{b}</option>)}</select></label>
+                  <label>Año<select value={year} onChange={e => setYear(e.target.value)}><option value="">Todos</option>{years.map(y => <option key={y}>{y}</option>)}</select></label>
+                  <label>Ordenar<select value={sort} onChange={e => setSort(e.target.value)}><option value="default">Orden del catálogo</option><option value="year">Año más reciente</option><option value="name">Nombre A–Z</option></select></label>
+                  <button type="button" className="share-boat" onClick={() => {setSearch(''); setBrand(''); setYear(''); setSort('default'); changeCategory('all');}}>Limpiar filtros</button>
+                </div>
                 {!isLoading && !error && <p className="catalog-result-count">{filteredProducts.length} resultado(s)</p>}
               </>
             )}
@@ -273,11 +328,13 @@ const Products = () => {
                         alt={product.title}
                         loading="lazy"
                         decoding="async"
+                        onError={imageError}
                       />
                     </div>
                     <div className="boat-card-body">
                       <span className="boat-card-category">{categoryLabel(product.category)}</span>
                       <h3>{product.title}</h3>
+                      <p className="boat-summary">{[product.year, product.length, product.power].filter(Boolean).join(' · ')}</p>
                       <span className="boat-card-link">Ver detalles <i className="fas fa-arrow-right" aria-hidden="true"></i></span>
                     </div>
                   </Link>
