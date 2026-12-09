@@ -1,7 +1,19 @@
 {
   "rewrites": [
     {
-      "source": "/((?!.*\\.).*)",
+      "source": "/productos",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/contacto",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/quien-soy",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/nuestros-trabajos",
       "destination": "/index.html"
     }
   ]
