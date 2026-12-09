@@ -28,10 +28,7 @@ const Header = () => {
       <div className="site-container header-main">
         <NavLink to="/" className="brand-link" onClick={closeMenu} aria-label="Pasión por la Náutica, inicio">
           <img src={logo} alt="Pasión por la Náutica" className="brand-logo" />
-          <span className="brand-caption">
-            <strong>Pasión por la Náutica</strong>
-            Venta · Servicios · Asesoramiento
-          </span>
+          <span className="brand-caption">Venta · Servicios · Asesoramiento</span>
         </NavLink>
 
         <button

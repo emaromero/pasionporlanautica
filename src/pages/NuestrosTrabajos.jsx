@@ -70,7 +70,7 @@ const NuestrosTrabajos = () => {
           content="https://www.pasionporlanautica.com/og-pasion-por-la-nautica.png"
         />
         <link rel="canonical" href="https://www.pasionporlanautica.com/nuestros-trabajos" />
-        <link rel="icon" type="image/png" href="/favicon.ico" />
+        <link rel="icon" type="image/png" href="/pasion-favicon.png" />
         <link
           href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;700&display=swap"
           rel="stylesheet"
