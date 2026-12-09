@@ -1,12 +1,9 @@
 import { useState } from 'react';
 import { Helmet } from 'react-helmet-async';
-import { motion } from 'framer-motion';
 import Header from '../components/Header';
 import Footer from '../components/Footer';
 import WhatsAppButton from '../components/WhatsAppButton';
 import '../styles/styles.css';
-import 'bootstrap/dist/css/bootstrap.min.css';
-import 'font-awesome/css/font-awesome.min.css';
 
 const Contacto = () => {
   const [formData, setFormData] = useState({
@@ -17,221 +14,112 @@ const Contacto = () => {
   });
   const [formStatus, setFormStatus] = useState('');
 
-  const handleChange = (e) => {
-    setFormData({ ...formData, [e.target.name]: e.target.value });
+  const handleChange = (event) => {
+    const field = event.target.name;
+    setFormData((current) => ({ ...current, [field]: event.target.value }));
   };
 
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    setFormStatus('Mensaje enviado con éxito');
-    setFormData({ name: '', email: '', phone: '', message: '' });
-    setTimeout(() => setFormStatus(''), 3000);
-  };
+  const handleSubmit = (event) => {
+    event.preventDefault();
 
-  // Animaciones para secciones
-  const sectionVariants = {
-    hidden: { opacity: 0, y: 20 },
-    visible: { opacity: 1, y: 0, transition: { duration: 0.5 } },
+    const message = [
+      'Hola Luis, quisiera hacer una consulta.',
+      'Nombre: ' + formData.name,
+      formData.phone ? 'Teléfono: ' + formData.phone : '',
+      formData.email ? 'Email: ' + formData.email : '',
+      'Consulta: ' + formData.message,
+    ].filter(Boolean).join('\n');
+
+    const whatsappUrl = 'https://wa.me/5491144702726?text=' + encodeURIComponent(message);
+    window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
+    setFormStatus('Se abrió WhatsApp con tu consulta preparada. Revisá el mensaje y presioná Enviar para contactarnos.');
   };
 
   return (
     <>
       <Helmet>
-        <title>Pasión por la Náutica - Contacto y Consultas Náuticas</title>
-        <meta
-          name="description"
-          content="Contáctanos en Pasión por la Náutica para consultas sobre embarcaciones, servicios y más. Estamos en San Fernando, Buenos Aires. ¡Llámanos o envía un mensaje!"
-        />
-        <meta
-          name="keywords"
-          content="contacto náutica, consultas náuticas, San Fernando, embarcaciones, Pasión por la Náutica"
-        />
+        <title>Contacto | Pasión por la Náutica</title>
+        <meta name="description" content="Contactá a Pasión por la Náutica para consultar por embarcaciones, servicios y asesoramiento. Estamos en San Fernando, Buenos Aires." />
         <meta name="robots" content="index, follow" />
-        <meta name="author" content="Pasión por la Náutica" />
-        <meta
-          property="og:title"
-          content="Pasión por la Náutica - Contacto y Consultas Náuticas"
-        />
-        <meta
-          property="og:description"
-          content="Contáctanos en Pasión por la Náutica para consultas sobre embarcaciones, servicios y más. Estamos en San Fernando, Buenos Aires. ¡Llámanos o envía un mensaje!"
-        />
-        <meta
-          property="og:image"
-          content="https://www.pasionporlanautica.com/assets/img/pasion-por-la-nautica.png"
-        />
+        <meta property="og:title" content="Contacto | Pasión por la Náutica" />
+        <meta property="og:description" content="Hablemos sobre tu próxima embarcación o el servicio náutico que necesitás." />
+        <meta property="og:image" content="https://www.pasionporlanautica.com/assets/img/pasion-por-la-nautica.png" />
         <meta property="og:url" content="https://www.pasionporlanautica.com/contacto" />
         <meta property="og:type" content="website" />
         <meta property="og:locale" content="es_AR" />
-        <meta name="twitter:card" content="summary_large_image" />
-        <meta
-          name="twitter:title"
-          content="Pasión por la Náutica - Contacto y Consultas Náuticas"
-        />
-        <meta
-          name="twitter:description"
-          content="Contáctanos en Pasión por la Náutica para consultas sobre embarcaciones, servicios y más. Estamos en San Fernando, Buenos Aires. ¡Llámanos o envía un mensaje!"
-        />
-        <meta
-          name="twitter:image"
-          content="https://www.pasionporlanautica.com/assets/img/pasion-por-la-nautica.png"
-        />
         <link rel="canonical" href="https://www.pasionporlanautica.com/contacto" />
-        <link rel="icon" type="image/png" href="/assets/img/pasionporlanauticafavicon.png" />
-        <link rel="apple-touch-icon" href="/assets/img/pasionporlanauticafavicon.png" />
       </Helmet>
 
       <Header />
 
       <main>
-        <motion.section
-          className="hero-section py-5 text-center"
-          style={{ backgroundColor: '#01497C', color: '#fff' }}
-          variants={sectionVariants}
-          initial="hidden"
-          animate="visible"
-        >
-          <div className="container">
-            <h1 className="display-4 font-weight-bold">Contáctame</h1>
-            <p className="lead">Estoy aquí para ayudarte con cualquier consulta náutica.</p>
+        <section className="page-hero">
+          <div className="site-container">
+            <p className="eyebrow">Estamos para acompañarte</p>
+            <h1>Hablemos de náutica</h1>
+            <p>Contanos qué estás buscando o qué necesita tu embarcación. Te responderemos personalmente.</p>
           </div>
-        </motion.section>
+        </section>
 
-        <motion.section
-          className="contact-section py-5"
-          variants={sectionVariants}
-          initial="hidden"
-          animate="visible"
-        >
-          <div className="container">
-            <div className="row">
-              <div className="col-lg-6 col-md-12 mb-4 mb-lg-0">
-                <h2 className="mb-4">Información de Contacto</h2>
-                <ul className="list-unstyled contact-info">
-                  <li className="mb-3">
-                    <i className="fas fa-phone-alt me-2"></i>
-                    <strong>Teléfonos:</strong>
-                    <br />
-                    <a href="tel:+5491150297778" className="contact-link">
-                      +54 9 11 5029-7778
-                    </a>
-                    <br />
-                    <a href="tel:+5491144702726" className="contact-link">
-                      +54 9 11 4470-2726
-                    </a>
-                  </li>
-                  <li className="mb-3">
-                    <i className="fab fa-whatsapp me-2"></i>
-                    <strong>WhatsApp:</strong>{' '}
-                    <a
-                      href="https://api.whatsapp.com/send/?phone=5491144702726&text=Hola+Luis%2C+te+queria+consultar+por+la+embarcaci%C3%B3n%21&type=phone_number&app_absent=0"
-                      className="contact-link"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      +54 9 11 4470-2726
-                    </a>
-                  </li>
-                  <li className="mb-3">
-                    <i className="fas fa-envelope me-2"></i>
-                    <strong>Email:</strong>{' '}
-                    <a href="mailto:luisantonio.nautica1@gmail.com" className="contact-link">
-                      luisantonio.nautica1@gmail.com
-                    </a>
-                  </li>
-                  <li className="mb-3">
-                    <i className="fab fa-instagram me-2"></i>
-                    <strong>Instagram:</strong>{' '}
-                    <a
-                      href="https://www.instagram.com/pasionporlanautica/"
-                      className="contact-link"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      @pasionporlanautica
-                    </a>
-                  </li>
-                  <li className="mb-3">
-                    <i className="fas fa-map-marker-alt me-2"></i>
-                    <strong>Ubicación:</strong> San Fernando, Buenos Aires
-                  </li>
-                </ul>
+        <section className="contact-section">
+          <div className="site-container contact-grid">
+            <aside className="contact-panel">
+              <p className="eyebrow">Contacto directo</p>
+              <h2>Una conversación puede ser el comienzo de tu próxima travesía.</h2>
+              <p>Elegí el medio que te resulte más cómodo. Estamos en San Fernando, Buenos Aires.</p>
+
+              <div className="contact-detail">
+                <span className="contact-detail-icon"><i className="fab fa-whatsapp" aria-hidden="true"></i></span>
+                <span><strong>WhatsApp</strong><a href="https://wa.me/5491144702726" target="_blank" rel="noopener noreferrer">+54 9 11 4470-2726</a></span>
               </div>
-              <div className="col-lg-6 col-md-12">
-                <h2 className="mb-4">Envíame un Mensaje</h2>
-                {formStatus && (
-                  <div className="alert alert-success" role="alert">
-                    {formStatus}
-                  </div>
-                )}
-                <form onSubmit={handleSubmit} className="contact-form">
-                  <div className="mb-3">
-                    <label htmlFor="name" className="form-label">
-                      Nombre
-                    </label>
-                    <input
-                      type="text"
-                      className="form-control"
-                      id="name"
-                      name="name"
-                      placeholder="Tu nombre"
-                      value={formData.name}
-                      onChange={handleChange}
-                      required
-                    />
-                  </div>
-                  <div className="mb-3">
-                    <label htmlFor="email" className="form-label">
-                      Email
-                    </label>
-                    <input
-                      type="email"
-                      className="form-control"
-                      id="email"
-                      name="email"
-                      placeholder="tuemail@ejemplo.com"
-                      value={formData.email}
-                      onChange={handleChange}
-                      required
-                    />
-                  </div>
-                  <div className="mb-3">
-                    <label htmlFor="phone" className="form-label">
-                      Teléfono
-                    </label>
-                    <input
-                      type="tel"
-                      className="form-control"
-                      id="phone"
-                      name="phone"
-                      placeholder="+54 9 11 1234-5678"
-                      value={formData.phone}
-                      onChange={handleChange}
-                      required
-                    />
-                  </div>
-                  <div className="mb-3">
-                    <label htmlFor="message" className="form-label">
-                      Mensaje (opcional)
-                    </label>
-                    <textarea
-                      className="form-control"
-                      id="message"
-                      name="message"
-                      rows="5"
-                      placeholder="Escribe tu mensaje aquí..."
-                      value={formData.message}
-                      onChange={handleChange}
-                    />
-                  </div>
-                  <button type="submit" className="btn btn-primary">
-                    Enviar Mensaje
-                  </button>
-                </form>
+              <div className="contact-detail">
+                <span className="contact-detail-icon"><i className="fas fa-phone" aria-hidden="true"></i></span>
+                <span><strong>Teléfono</strong><a href="tel:+5491150297778">+54 9 11 5029-7778</a></span>
               </div>
+              <div className="contact-detail">
+                <span className="contact-detail-icon"><i className="fas fa-envelope" aria-hidden="true"></i></span>
+                <span><strong>Email</strong><a href="mailto:luisantonio.nautica1@gmail.com">luisantonio.nautica1@gmail.com</a></span>
+              </div>
+              <div className="contact-detail">
+                <span className="contact-detail-icon"><i className="fas fa-location-dot" aria-hidden="true"></i></span>
+                <span><strong>Ubicación</strong><span>San Fernando, Buenos Aires</span></span>
+              </div>
+            </aside>
+
+            <div className="contact-form-panel">
+              <h2>Dejanos tu consulta</h2>
+              <p>Completá el formulario y se abrirá WhatsApp con el mensaje listo para enviar.</p>
+
+              <form className="contact-form" onSubmit={handleSubmit}>
+                <div className="row g-3">
+                  <div className="col-md-6">
+                    <label className="form-label" htmlFor="contact-name">Nombre *</label>
+                    <input id="contact-name" className="form-control" type="text" name="name" autoComplete="name" value={formData.name} onChange={handleChange} placeholder="Tu nombre" required />
+                  </div>
+                  <div className="col-md-6">
+                    <label className="form-label" htmlFor="contact-phone">Teléfono</label>
+                    <input id="contact-phone" className="form-control" type="tel" name="phone" autoComplete="tel" value={formData.phone} onChange={handleChange} placeholder="Tu teléfono" />
+                  </div>
+                  <div className="col-12">
+                    <label className="form-label" htmlFor="contact-email">Email</label>
+                    <input id="contact-email" className="form-control" type="email" name="email" autoComplete="email" value={formData.email} onChange={handleChange} placeholder="nombre@correo.com" />
+                  </div>
+                  <div className="col-12">
+                    <label className="form-label" htmlFor="contact-message">¿En qué podemos ayudarte? *</label>
+                    <textarea id="contact-message" className="form-control" name="message" value={formData.message} onChange={handleChange} placeholder="Contanos qué estás buscando..." required></textarea>
+                  </div>
+                  <div className="col-12">
+                    <button type="submit" className="button-whatsapp">
+                      <i className="fab fa-whatsapp" aria-hidden="true"></i> Continuar por WhatsApp
+                    </button>
+                  </div>
+                </div>
+              </form>
+
+              {formStatus && <p className="alert alert-success mt-3 mb-0" role="status">{formStatus}</p>}
             </div>
           </div>
-        </motion.section>
+        </section>
       </main>
 
       <Footer />

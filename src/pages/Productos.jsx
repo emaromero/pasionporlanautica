@@ -1,443 +1,287 @@
-import { useState, useEffect } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
-import { Carousel } from 'react-bootstrap';
 import { useSearchParams } from 'react-router-dom';
-import { motion } from 'framer-motion';
 import Header from '../components/Header';
 import Footer from '../components/Footer';
 import WhatsAppButton from '../components/WhatsAppButton';
+import { loadProducts } from '../utils/catalog';
 import '../styles/styles.css';
-import 'bootstrap/dist/css/bootstrap.min.css';
-import 'font-awesome/css/font-awesome.min.css';
 
-const Productos = () => {
+import fallbackCruceros from '../assets/img/CRUCEROS-nautica-luis-antonio-img-1.png';
+import fallbackLanchas from '../assets/img/LANCHAS-nautica-luis-antonio-img-2.png';
+import fallbackMotos from '../assets/img/MOTOS-nautica-luis-antonio-img-3.png';
+import fallbackAccesorios from '../assets/img/ACCESORIOS-nautica-luis-antonio-img-4.png';
+
+const categories = [
+  { id: 'all', label: 'Todas' },
+  { id: 'cruceros', label: 'Cruceros' },
+  { id: 'lanchas', label: 'Lanchas' },
+  { id: 'motos', label: 'Motos acuáticas' },
+  { id: 'accesorios', label: 'Accesorios' },
+];
+
+const fallbackByCategory = {
+  cruceros: fallbackCruceros,
+  lanchas: fallbackLanchas,
+  motos: fallbackMotos,
+  accesorios: fallbackAccesorios,
+};
+
+const categoryLabel = (category) => {
+  const found = categories.find((item) => item.id === category);
+  return found ? found.label : 'Embarcación';
+};
+
+const cleanDescription = (description) => (description || '')
+  .replace(/<br\s*\/?>/gi, '\n')
+  .replace(/<\/p>/gi, '\n')
+  .replace(/<li[^>]*>/gi, '• ')
+  .replace(/<\/li>/gi, '\n')
+  .replace(/<[^>]*>/g, '')
+  .replace(/&nbsp;/gi, ' ')
+  .replace(/&amp;/gi, '&')
+  .trim();
+
+const Products = () => {
   const [searchParams, setSearchParams] = useSearchParams();
-  const validCategories = ['all', 'cruceros', 'lanchas', 'motos', 'accesorios'];
-  const initialCategory = validCategories.includes(searchParams.get('category')?.toLowerCase())
-    ? searchParams.get('category').toLowerCase()
-    : 'all';
-  const [category, setCategory] = useState(initialCategory);
-  const [selectedProduct, setSelectedProduct] = useState(null);
   const [products, setProducts] = useState([]);
-  const [error, setError] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState('');
+  const [search, setSearch] = useState('');
+  const [selectedImage, setSelectedImage] = useState(0);
 
-  const filteredProducts = category === 'all' ? products : products.filter((product) => product.category.toLowerCase() === category);
+  const requestedId = searchParams.get('id');
+  const selectedProduct = useMemo(
+    () => products.find((product) => product.id === requestedId) || null,
+    [products, requestedId]
+  );
 
-  const handleCategoryChange = (newCategory) => {
-    if (validCategories.includes(newCategory)) {
-      setCategory(newCategory);
-      setSelectedProduct(null);
-      setSearchParams({ category: newCategory });
-    }
-  };
+  const requestedCategory = (searchParams.get('category') || '').toLowerCase();
+  const category = categories.some((item) => item.id === requestedCategory)
+    ? requestedCategory
+    : selectedProduct
+      ? selectedProduct.category
+      : 'all';
+
+  const filteredProducts = useMemo(() => {
+    const normalizedSearch = search.trim().toLowerCase();
+
+    return products.filter((product) => {
+      const matchesCategory = category === 'all' || product.category === category;
+      const searchableText = [product.title, product.brand, product.model, product.description].join(' ').toLowerCase();
+      return matchesCategory && (!normalizedSearch || searchableText.includes(normalizedSearch));
+    });
+  }, [products, category, search]);
 
   useEffect(() => {
-    const fetchProducts = async () => {
-      setIsLoading(true);
-      try {
-        const script = document.createElement('script');
-        script.src = 'https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.3.2/papaparse.min.js';
-        script.async = true;
-        document.head.appendChild(script);
+    let isMounted = true;
 
-        script.onload = () => {
-          fetch('https://docs.google.com/spreadsheets/d/e/2PACX-1vQJhOSqtywRe4J6Tc0heKGJdKDJwk54d3STNQbWevrkXcbsu7nxWJkIgu_DOmSw0Gt299y6sA1CTw6f/pub?output=csv')
-            .then((response) => {
-              if (!response.ok) throw new Error('Error al cargar el CSV desde Google Sheets.');
-              return response.text();
-            })
-            .then((text) => {
-              window.Papa.parse(text, {
-                header: true,
-                skipEmptyLines: true,
-                complete: (result) => {
-                  const data = result.data;
-                  if (data.length === 0) {
-                    throw new Error('No se encontraron productos en el Google Sheet.');
-                  }
-
-                  const formattedProducts = data.map((item) => ({
-                    id: item.ID || '',
-                    title: item.Title || 'Sin título',
-                    category: item.Category || '',
-                    description: item.Description || '',
-                    images: item.Images ? item.Images.replace(/\n/g, '').split(',').filter((img) => img.trim()) : ['https://via.placeholder.com/300x200'],
-                    brand: item.Brand || '',
-                    model: item.Model || '',
-                    year: item.Year || '',
-                    engineYear: item.EngineYear || '',
-                    engineType: item.EngineType || '',
-                    engineBrand: item.EngineBrand || '',
-                    engineCount: item.EngineCount || '',
-                    power: item.Power || '',
-                    usageHours: item.UsageHours || '',
-                    fuelCapacity: item.FuelCapacity || '',
-                    material: item.Material || '',
-                    beam: item.Beam || '',
-                    length: item.Length || '',
-                  }));
-
-                  setProducts(formattedProducts);
-
-                  const productId = searchParams.get('id');
-                  if (productId) {
-                    const product = formattedProducts.find((p) => p.id === productId);
-                    if (product && validCategories.includes(product.category.toLowerCase())) {
-                      setSelectedProduct(product);
-                      setCategory(product.category.toLowerCase());
-                      setSearchParams({ category: product.category.toLowerCase(), id: productId });
-                    } else {
-                      setError('Producto no encontrado.');
-                      setSearchParams({ category: 'all' });
-                    }
-                  }
-                  setIsLoading(false);
-                },
-                error: (error) => {
-                  throw new Error('Error al parsear el CSV: ' + error);
-                },
-              });
-            })
-            .catch((error) => {
-              throw error;
-            });
-        };
-
-        script.onerror = () => {
-          throw new Error('Error al cargar PapaParse.');
-        };
-      } catch (error) {
-        console.error('Error fetching products:', error);
-        setError(error.message);
-        setIsLoading(false);
-      }
-    };
-
-    fetchProducts();
+    loadProducts()
+      .then((data) => {
+        if (isMounted) setProducts(data);
+      })
+      .catch((loadError) => {
+        if (isMounted) setError(loadError.message || 'No pudimos cargar el catálogo.');
+      })
+      .finally(() => {
+        if (isMounted) setIsLoading(false);
+      });
 
     return () => {
-      const scripts = document.querySelectorAll('script[src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.3.2/papaparse.min.js"]');
-      scripts.forEach((script) => script.remove());
+      isMounted = false;
     };
-  }, [searchParams, setSearchParams]);
+  }, []);
 
-  const sectionVariants = {
-    hidden: { opacity: 0, y: 20 },
-    visible: { opacity: 1, y: 0, transition: { duration: 0.5 } },
+  useEffect(() => {
+    setSelectedImage(0);
+  }, [requestedId]);
+
+  const changeCategory = (nextCategory) => {
+    setSearchParams(nextCategory === 'all' ? {} : { category: nextCategory });
   };
 
-  const renderProductDetails = (product) => {
-    const similarProducts = products
-      .filter((p) => p.category === product.category && p.id !== product.id)
-      .slice(0, 3);
+  const openProduct = (product) => {
+    const nextCategory = categories.some((item) => item.id === product.category) ? product.category : 'all';
+    setSearchParams(nextCategory === 'all' ? { id: product.id } : { category: nextCategory, id: product.id });
+  };
 
-    let descriptionHTML = (product.description || '')
-      .replace(/<br>/g, '<br>')
-      .replace(/\n/g, '<br>')
-      .replace(/^- (.*?)(<br>|$)/g, '<li>$1</li>');
-    if (descriptionHTML.includes('<li>')) {
-      descriptionHTML = `<ul>${descriptionHTML}</ul>`;
-    }
+  const backToCatalog = () => {
+    setSearchParams(category === 'all' ? {} : { category });
+  };
+
+  const renderDetails = (product) => {
+    const images = product.images.length ? product.images : [fallbackByCategory[product.category] || fallbackCruceros];
+    const specs = [
+      ['Marca', product.brand],
+      ['Modelo', product.model],
+      ['Año', product.year],
+      ['Motor', [product.engineBrand, product.engineType].filter(Boolean).join(' · ')],
+      ['Cantidad de motores', product.engineCount],
+      ['Potencia', product.power],
+      ['Año del motor', product.engineYear],
+      ['Horas de uso', product.usageHours],
+      ['Capacidad del tanque', product.fuelCapacity],
+      ['Material', product.material],
+      ['Manga', product.beam],
+      ['Eslora', product.length],
+    ].filter((item) => item[1]);
+
+    const whatsappMessage = encodeURIComponent('Hola Luis, quisiera consultar por ' + product.title + '. ¿Me podés brindar más información?');
 
     return (
-      <motion.section
-        className="product-details py-5"
-        id="productDetails"
-        variants={sectionVariants}
-        initial="hidden"
-        animate="visible"
-      >
-        <div className="container">
-          <button className="btn btn-secondary mb-4" onClick={() => setSelectedProduct(null)}>
-            Volver a Productos
+      <section className="product-details">
+        <div className="site-container">
+          <button type="button" className="product-back" onClick={backToCatalog}>
+            <i className="fas fa-arrow-left" aria-hidden="true"></i> Volver al catálogo
           </button>
-          <div className="row">
-            <div className="col-lg-6 col-md-12 mb-4">
-              <div className="product-image-container">
-                <Carousel id="productImageCarousel" data-bs-ride="carousel">
-                  {product.images.map((image, index) => (
-                    <Carousel.Item key={index} className={index === 0 ? 'active' : ''}>
-                      <img
-                        src={image.trim()}
-                        className="d-block w-100"
-                        alt={`${product.title} - Imagen ${index + 1}`}
-                        style={{ cursor: 'pointer' }}
-                        data-bs-toggle="modal"
-                        data-bs-target="#imageModal"
-                        data-image-index={index}
-                      />
-                    </Carousel.Item>
-                  ))}
-                </Carousel>
+
+          <div className="product-detail-layout">
+            <div>
+              <div className="product-gallery-main">
+                <img src={images[selectedImage] || images[0]} alt={product.title + ' - fotografía ' + (selectedImage + 1)} />
               </div>
-            </div>
-            <div className="col-lg-6 col-md-12">
-              <h2 id="productTitle">{product.title}</h2>
-              <p id="productSpecs">
-                {[
-                  product.brand ? `Marca: ${product.brand}` : '',
-                  product.model ? `Modelo: ${product.model}` : '',
-                  product.year ? `Año: ${product.year}` : '',
-                  product.engineBrand ? `Motor: ${product.engineBrand} (${product.engineType || 'N/A'})` : '',
-                  product.engineCount ? `Cantidad de motores: ${product.engineCount}` : '',
-                  product.power ? `Potencia: ${product.power}` : '',
-                  product.engineYear ? `Año del motor: ${product.engineYear}` : '',
-                  product.usageHours ? `Horas de uso: ${product.usageHours}` : '',
-                  product.fuelCapacity ? `Capacidad del tanque: ${product.fuelCapacity}` : '',
-                  product.material ? `Material: ${product.material}` : '',
-                  product.beam ? `Manga: ${product.beam}` : '',
-                  product.length ? `Eslora: ${product.length}` : '',
-                ]
-                  .filter((spec) => spec)
-                  .map((spec, index) => (
-                    <span key={index}>
-                      {spec}
-                      <br />
-                    </span>
-                  ))}
-              </p>
-              <a
-                id="consultPriceBtn"
-                href={`https://api.whatsapp.com/send/?phone=5491144702726&text=${encodeURIComponent(`Quiero consultar el precio de ${product.title}`)}&type=phone_number&app_absent=0`}
-                className="btn btn-whatsapp mt-3 mb-3"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                <i className="fab fa-whatsapp me-2"></i>Consultar Precio
-              </a>
-              <h4>Descripción</h4>
-              <div id="productDescription" dangerouslySetInnerHTML={{ __html: descriptionHTML || 'Sin descripción disponible.' }} />
-            </div>
-          </div>
-          <div className="similar-products mt-5">
-            <h3>Productos Similares</h3>
-            <div className="row" id="similarProducts">
-              {similarProducts.map((similarProduct) => (
-                <div key={similarProduct.id} className="col-md-4 col-sm-6 mb-4">
-                  <div className="card product-card">
-                    <a
-                      href={`#${similarProduct.id}`}
-                      className="text-decoration-none text-dark"
-                      onClick={() => setSelectedProduct(similarProduct)}
+              {images.length > 1 && (
+                <div className="product-gallery-thumbs" aria-label="Más fotografías de la embarcación">
+                  {images.map((image, index) => (
+                    <button
+                      type="button"
+                      key={image + index}
+                      className={selectedImage === index ? 'active' : ''}
+                      onClick={() => setSelectedImage(index)}
+                      aria-label={'Ver fotografía ' + (index + 1)}
+                      aria-pressed={selectedImage === index}
                     >
-                      <img
-                        src={similarProduct.images[0]?.trim() || 'https://via.placeholder.com/300x200'}
-                        className="card-img-top img-primary"
-                        alt={similarProduct.title}
-                      />
-                      <img
-                        src={similarProduct.images[1]?.trim() || similarProduct.images[0]?.trim() || 'https://via.placeholder.com/300x200'}
-                        className="card-img-top img-secondary"
-                        alt={similarProduct.title}
-                      />
-                      <div className="card-body text-center">
-                        <h5 className="card-title">{similarProduct.title}</h5>
-                      </div>
-                    </a>
-                  </div>
+                      <img src={image} alt="" loading="lazy" />
+                    </button>
+                  ))}
                 </div>
-              ))}
+              )}
+            </div>
+
+            <div className="product-detail-copy">
+              <p className="eyebrow">{categoryLabel(product.category)}</p>
+              <h1>{product.title}</h1>
+              <p className="product-detail-description">{cleanDescription(product.description) || 'Consultanos para conocer más detalles de esta embarcación.'}</p>
+
+              {specs.length > 0 && (
+                <>
+                  <h2 className="h6 fw-bold mb-3" style={{ color: 'var(--navy)' }}>Características</h2>
+                  <div className="product-spec-grid">
+                    {specs.map((spec) => (
+                      <div className="product-spec" key={spec[0]}>
+                        <small>{spec[0]}</small>
+                        <strong>{spec[1]}</strong>
+                      </div>
+                    ))}
+                  </div>
+                </>
+              )}
+
+              <a className="button-whatsapp" href={'https://wa.me/5491144702726?text=' + whatsappMessage} target="_blank" rel="noopener noreferrer">
+                <i className="fab fa-whatsapp" aria-hidden="true"></i> Consultar por esta embarcación
+              </a>
+              <p className="product-contact-note">Te responderemos para ampliar la información y coordinar una consulta.</p>
             </div>
           </div>
         </div>
-      </motion.section>
+      </section>
     );
   };
 
   return (
     <>
       <Helmet>
-        <title>Pasión por la Náutica - Productos Náuticos</title>
-        <meta
-          name="description"
-          content="Explora nuestra selección de cruceros, lanchas, motos acuáticas y accesorios náuticos en Pasión por la Náutica. ¡Encuentra tu embarcación ideal en San Fernando, Buenos Aires!"
-        />
-        <meta
-          name="keywords"
-          content="cruceros, lanchas, motos acuáticas, accesorios náuticos, San Fernando, Pasión por la Náutica"
-        />
+        <title>Embarcaciones en venta | Pasión por la Náutica</title>
+        <meta name="description" content="Explorá cruceros, lanchas, motos acuáticas y accesorios. Catálogo de Pasión por la Náutica en San Fernando, Buenos Aires." />
         <meta name="robots" content="index, follow" />
-        <meta name="author" content="Pasión por la Náutica" />
-        <meta property="og:title" content="Pasión por la Náutica - Productos Náuticos" />
-        <meta
-          property="og:description"
-          content="Explora nuestra selección de cruceros, lanchas, motos acuáticas y accesorios náuticos en Pasión por la Náutica."
-        />
-        <meta
-          property="og:image"
-          content="https://www.pasionporlanautica.com/assets/img/pasion-por-la-nautica.png"
-        />
+        <meta property="og:title" content="Embarcaciones en venta | Pasión por la Náutica" />
+        <meta property="og:description" content="Encontrá tu próxima embarcación con asesoramiento náutico personalizado." />
+        <meta property="og:image" content="https://www.pasionporlanautica.com/assets/img/pasion-por-la-nautica.png" />
         <meta property="og:url" content="https://www.pasionporlanautica.com/productos" />
         <meta property="og:type" content="website" />
         <meta property="og:locale" content="es_AR" />
-        <meta name="twitter:card" content="summary_large_image" />
-        <meta name="twitter:title" content="Pasión por la Náutica - Productos Náuticos" />
-        <meta
-          name="twitter:description"
-          content="Explora nuestra selección de cruceros, lanchas, motos acuáticas y accesorios náuticos en Pasión por la Náutica."
-        />
-        <meta
-          name="twitter:image"
-          content="https://www.pasionporlanautica.com/assets/img/pasion-por-la-nautica.png"
-        />
         <link rel="canonical" href="https://www.pasionporlanautica.com/productos" />
-        <link rel="icon" type="image/png" href="/assets/img/pasionporlanauticafavicon.png" />
-        <link rel="apple-touch-icon" href="/assets/img/pasionporlanauticafavicon.png" />
       </Helmet>
 
       <Header />
 
       <main>
-        <motion.section
-          className="hero-section py-5 text-center"
-          style={{ backgroundColor: '#01497C', color: '#fff' }}
-          variants={sectionVariants}
-          initial="hidden"
-          animate="visible"
-        >
-          <div className="container">
-            <h1 className="display-4 font-weight-bold">Nuestros Productos</h1>
-            <p className="lead">Explora nuestra selección de cruceros, lanchas, motos y accesorios náuticos.</p>
+        <section className="page-hero">
+          <div className="site-container">
+            <p className="eyebrow">Catálogo de embarcaciones</p>
+            <h1>Encontrá tu próxima forma de navegar</h1>
+            <p>Explorá las opciones disponibles y consultanos para recibir asesoramiento personalizado.</p>
           </div>
-        </motion.section>
+        </section>
 
-        <motion.section
-          className="filter-section py-4"
-          variants={sectionVariants}
-          initial="hidden"
-          animate="visible"
-        >
-          <div className="container text-center">
-            <div className="filter-buttons">
-              <button
-                className={`btn filter-btn ${category === 'all' ? 'active' : ''}`}
-                onClick={() => handleCategoryChange('all')}
-              >
-                Todos
-              </button>
-              <button
-                className={`btn filter-btn ${category === 'cruceros' ? 'active' : ''}`}
-                onClick={() => handleCategoryChange('cruceros')}
-              >
-                Cruceros
-              </button>
-              <button
-                className={`btn filter-btn ${category === 'lanchas' ? 'active' : ''}`}
-                onClick={() => handleCategoryChange('lanchas')}
-              >
-                Lanchas
-              </button>
-              <button
-                className={`btn filter-btn ${category === 'motos' ? 'active' : ''}`}
-                onClick={() => handleCategoryChange('motos')}
-              >
-                Motos
-              </button>
-              <button
-                className={`btn filter-btn ${category === 'accesorios' ? 'active' : ''}`}
-                onClick={() => handleCategoryChange('accesorios')}
-              >
-                Accesorios
-              </button>
-            </div>
-          </div>
-        </motion.section>
-
-        {isLoading ? (
-          <motion.section
-            className="products-section py-5"
-            variants={sectionVariants}
-            initial="hidden"
-            animate="visible"
-          >
-            <div className="container text-center">
-              <div className="spinner-border text-primary" role="status">
-                <span className="visually-hidden">Cargando...</span>
-              </div>
-            </div>
-          </motion.section>
-        ) : error ? (
-          <motion.section
-            className="products-section py-5"
-            variants={sectionVariants}
-            initial="hidden"
-            animate="visible"
-          >
-            <div className="container">
-              <div className="alert alert-danger text-center">
-                Error al cargar los productos: {error}. Por favor, verifica el Google Sheet.
-              </div>
-            </div>
-          </motion.section>
-        ) : selectedProduct ? (
-          renderProductDetails(selectedProduct)
-        ) : (
-          <motion.section
-            className="products-section py-5"
-            variants={sectionVariants}
-            initial="hidden"
-            animate="visible"
-          >
-            <div className="container">
-              <div className="row" id="productsGrid">
-                {filteredProducts.map((product) => (
-                  <div key={product.id} className="col-md-3 col-sm-6 mb-4 product-item" data-category={product.category}>
-                    <div className="card product-card">
-                      <a
-                        href={`#${product.id}`}
-                        className="text-decoration-none text-dark"
-                        onClick={() => setSelectedProduct(product)}
+        <section className="section-space">
+          <div className="site-container">
+            {!selectedProduct && (
+              <>
+                <div className="catalog-toolbar">
+                  <div className="filter-buttons" aria-label="Filtrar por categoría">
+                    {categories.map((item) => (
+                      <button
+                        type="button"
+                        key={item.id}
+                        className={'btn filter-btn' + (category === item.id ? ' active' : '')}
+                        onClick={() => changeCategory(item.id)}
+                        aria-pressed={category === item.id}
                       >
-                        <img
-                          src={product.images[0]?.trim() || 'https://via.placeholder.com/300x200'}
-                          className="card-img-top img-primary"
-                          alt={product.title}
-                        />
-                        <img
-                          src={product.images[1]?.trim() || product.images[0]?.trim() || 'https://via.placeholder.com/300x200'}
-                          className="card-img-top img-secondary"
-                          alt={product.title}
-                        />
-                        <div className="card-body text-center">
-                          <h5 className="card-title">{product.title}</h5>
-                        </div>
-                      </a>
-                    </div>
+                        {item.label}
+                      </button>
+                    ))}
                   </div>
+                  <label className="catalog-search">
+                    <i className="fas fa-search" aria-hidden="true"></i>
+                    <input
+                      type="search"
+                      value={search}
+                      onChange={(event) => setSearch(event.target.value)}
+                      placeholder="Buscar embarcación..."
+                      aria-label="Buscar embarcación"
+                    />
+                  </label>
+                </div>
+                {!isLoading && !error && <p className="catalog-result-count">{filteredProducts.length} resultado(s)</p>}
+              </>
+            )}
+
+            {isLoading ? (
+              <div className="loading-state"><span className="spinner-border" role="status" aria-hidden="true"></span> Cargando catálogo…</div>
+            ) : error ? (
+              <div className="error-state">{error} Podés escribirnos por WhatsApp para consultar por disponibilidad.</div>
+            ) : selectedProduct ? (
+              renderDetails(selectedProduct)
+            ) : requestedId ? (
+              <div className="error-state">No encontramos esa embarcación. Volvé al catálogo para ver las opciones disponibles.</div>
+            ) : filteredProducts.length ? (
+              <div className="boat-grid">
+                {filteredProducts.map((product) => (
+                  <button type="button" className="boat-card" key={product.id} onClick={() => openProduct(product)}>
+                    <div className="boat-card-image">
+                      <img
+                        src={product.images[0] || fallbackByCategory[product.category] || fallbackCruceros}
+                        alt={product.title}
+                        loading="lazy"
+                        decoding="async"
+                      />
+                    </div>
+                    <div className="boat-card-body">
+                      <span className="boat-card-category">{categoryLabel(product.category)}</span>
+                      <h3>{product.title}</h3>
+                      <span className="boat-card-link">Ver detalles <i className="fas fa-arrow-right" aria-hidden="true"></i></span>
+                    </div>
+                  </button>
                 ))}
               </div>
-            </div>
-          </motion.section>
-        )}
-
-        {/* Image Modal */}
-        <div className="modal fade" id="imageModal" tabIndex="-1" aria-labelledby="imageModalLabel" aria-hidden="true">
-          <div className="modal-dialog modal-xl">
-            <div className="modal-content bg-dark text-white">
-              <div className="modal-header">
-                <h5 className="modal-title" id="imageModalLabel">
-                  {selectedProduct?.title || 'Producto'}
-                </h5>
-                <button type="button" className="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            ) : (
+              <div className="catalog-empty">
+                No encontramos embarcaciones con esos filtros. Probá con otra búsqueda o consultanos directamente.
               </div>
-              <div className="modal-body">
-                <Carousel id="modalImageCarousel" data-bs-ride="carousel">
-                  {selectedProduct?.images.map((image, index) => (
-                    <Carousel.Item key={index} className={index === 0 ? 'active' : ''}>
-                      <img
-                        src={image.trim()}
-                        className="d-block w-100"
-                        style={{ objectFit: 'contain', maxHeight: '80vh' }}
-                        alt={`${selectedProduct.title} - Imagen ${index + 1}`}
-                      />
-                    </Carousel.Item>
-                  ))}
-                </Carousel>
-              </div>
-            </div>
+            )}
           </div>
-        </div>
+        </section>
       </main>
 
       <Footer />
@@ -446,4 +290,4 @@ const Productos = () => {
   );
 };
 
-export default Productos;
+export default Products;

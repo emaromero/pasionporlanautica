@@ -1,111 +1,66 @@
+import { NavLink } from 'react-router-dom';
 import footerLogo from '../assets/img/pasion-por-la-nautica-1.png';
 
 const Footer = () => {
   return (
-    <footer>
-      <div className="footer-top pt-4">
-        <div className="container">
-          <div className="row justify-content-center">
-            <div className="col-lg-4 col-md-4 col-sm-6 mb-4 text-center">
-              <a href="/">
-                <img
-                  src={footerLogo}
-                  alt="Pasión por la Náutica Logo"
-                  className="footer-logo mb-3"
-                  style={{ maxWidth: '150px' }}
-                />
-              </a>
-              <p className="footer-subtitle">Asesoramiento náutico personalizado.</p>
-              <div className="social-icons">
-                <a
-                  href="https://www.instagram.com/pasionporlanautica/"
-                  className="social-link"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  <i className="fab fa-instagram"></i>
-                </a>
-                <a
-                  href="https://www.youtube.com/@PasionporlaNautica"
-                  className="social-link"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  <i className="fab fa-youtube"></i>
-                </a>
-                <a
-                  href="https://api.whatsapp.com/send/?phone=5491144702726&text&type=phone_number&app_absent=0"
-                  className="social-link"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  <i className="fab fa-whatsapp"></i>
-                </a>
-              </div>
+    <footer className="site-footer">
+      <div className="site-container footer-main">
+        <div className="footer-brand">
+          <NavLink to="/" aria-label="Pasión por la Náutica, inicio">
+            <img src={footerLogo} alt="Pasión por la Náutica" loading="lazy" />
+          </NavLink>
+          <p>Experiencia, asesoramiento y servicios para acompañarte en cada etapa de tu vida náutica.</p>
+          <div className="social-icons" aria-label="Redes sociales">
+            <a href="https://www.instagram.com/pasionporlanautica/" className="social-link" target="_blank" rel="noopener noreferrer" aria-label="Instagram">
+              <i className="fab fa-instagram" aria-hidden="true"></i>
+            </a>
+            <a href="https://www.youtube.com/@PasionporlaNautica" className="social-link" target="_blank" rel="noopener noreferrer" aria-label="YouTube">
+              <i className="fab fa-youtube" aria-hidden="true"></i>
+            </a>
+            <a href="https://wa.me/5491144702726" className="social-link" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp">
+              <i className="fab fa-whatsapp" aria-hidden="true"></i>
+            </a>
+          </div>
+        </div>
+
+        <div>
+          <h2 className="footer-heading">Explorá</h2>
+          <ul className="footer-links">
+            <li><NavLink to="/">Inicio</NavLink></li>
+            <li><NavLink to="/productos">Embarcaciones</NavLink></li>
+            <li><NavLink to="/nuestros-trabajos">Servicios</NavLink></li>
+            <li><NavLink to="/quien-soy">Sobre Luis</NavLink></li>
+            <li><NavLink to="/contacto">Contacto</NavLink></li>
+          </ul>
+        </div>
+
+        <div>
+          <h2 className="footer-heading">Contacto</h2>
+          <div className="footer-contact-list">
+            <div className="footer-contact-item">
+              <i className="fas fa-phone" aria-hidden="true"></i>
+              <a href="tel:+5491150297778">+54 9 11 5029-7778</a>
             </div>
-            <div className="col-lg-4 col-md-4 col-sm-6 mb-4 text-center">
-              <h4 className="footer-heading">Navega</h4>
-              <ul className="list-unstyled">
-                <li>
-                  <a href="/" className="footer-link">
-                    Inicio
-                  </a>
-                </li>
-                <li>
-                  <a href="/productos" className="footer-link">
-                    Productos
-                  </a>
-                </li>
-                <li>
-                  <a href="/contacto" className="footer-link">
-                    Contacto
-                  </a>
-                </li>
-                <li>
-                  <a href="/quien-soy" className="footer-link">
-                    Quién soy
-                  </a>
-                </li>
-                <li>
-                  <a href="/nuestros-trabajos" className="footer-link">
-                    Nuestros trabajos
-                  </a>
-                </li>
-              </ul>
+            <div className="footer-contact-item">
+              <i className="fab fa-whatsapp" aria-hidden="true"></i>
+              <a href="https://wa.me/5491144702726" target="_blank" rel="noopener noreferrer">+54 9 11 4470-2726</a>
             </div>
-            <div className="col-lg-4 col-md-4 col-sm-6 mb-4 text-center">
-              <h4 className="footer-heading">Contáctanos</h4>
-              <ul className="list-unstyled">
-                <li>
-                  <i className="fas fa-phone-alt me-2"></i> +54 9 11 5029-7778
-                </li>
-                <li>
-                  <i className="fas fa-phone-alt me-2"></i> +54 9 11 4470-2726
-                </li>
-                <li>
-                  <i className="fas fa-envelope me-2"></i> luisantonio.nautica1@gmail.com
-                </li>
-                <li>
-                  <i className="fas fa-map-marker-alt me-2"></i> San Fernando, Buenos Aires
-                </li>
-              </ul>
+            <div className="footer-contact-item">
+              <i className="fas fa-envelope" aria-hidden="true"></i>
+              <a href="mailto:luisantonio.nautica1@gmail.com">luisantonio.nautica1@gmail.com</a>
+            </div>
+            <div className="footer-contact-item">
+              <i className="fas fa-location-dot" aria-hidden="true"></i>
+              <span>San Fernando, Buenos Aires</span>
             </div>
           </div>
         </div>
       </div>
-      <div className="footer-bottom py-3">
-        <div className="container text-center">
-          <p className="mb-0 footer-bottom-text">
-            <a
-              href="https://cloverdigital.vercel.app/"
-              className="footer-link"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Diseño y desarrollo por Clover Digital
-            </a>{' '}
-            | © Copyright 2025 Pasión por la Náutica. Todos los derechos reservados.
-          </p>
+
+      <div className="footer-bottom">
+        <div className="site-container footer-bottom-inner">
+          <span>© {new Date().getFullYear()} Pasión por la Náutica. Todos los derechos reservados.</span>
+          <a href="https://cloverdigital.vercel.app/" target="_blank" rel="noopener noreferrer">Diseño y desarrollo por Clover Digital</a>
         </div>
       </div>
     </footer>

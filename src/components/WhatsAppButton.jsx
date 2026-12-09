@@ -1,13 +1,15 @@
 const WhatsAppButton = () => {
+  const message = encodeURIComponent('Hola Luis, quería hacerte una consulta sobre una embarcación o servicio náutico.');
   return (
     <a
-      href="https://api.whatsapp.com/send/?phone=5491144702726&text=Hola+Luis%2C+te+queria+consultar+por+la+embarcaci%C3%B3n%21&type=phone_number&app_absent=0"
+      href={'https://wa.me/5491144702726?text=' + message}
       className="whatsapp-float"
       target="_blank"
       rel="noopener noreferrer"
+      aria-label="Consultar por WhatsApp"
     >
-      <i className="fab fa-whatsapp"></i>
-      <span className="whatsapp-text">Comunicate conmigo</span>
+      <i className="fab fa-whatsapp" aria-hidden="true"></i>
+      <span>Hablemos por WhatsApp</span>
     </a>
   );
 };

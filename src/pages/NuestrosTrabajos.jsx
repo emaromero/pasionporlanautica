@@ -6,7 +6,6 @@ import Footer from '../components/Footer';
 import WhatsAppButton from '../components/WhatsAppButton';
 import '../styles/styles.css';
 import 'bootstrap/dist/css/bootstrap.min.css';
-import 'font-awesome/css/font-awesome.min.css';
 
 // Importaciones de imágenes por sección
 import Pintura1 from '../assets/img/pintura-1.png';

@@ -1,330 +1,234 @@
-import { useState, useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
-import { Carousel } from 'react-bootstrap';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import Header from '../components/Header';
 import Footer from '../components/Footer';
 import WhatsAppButton from '../components/WhatsAppButton';
+import { loadProducts } from '../utils/catalog';
 import '../styles/styles.css';
-import 'bootstrap/dist/css/bootstrap.min.css';
-import 'font-awesome/css/font-awesome.min.css';
-import carousel1 from '../assets/img/incio-pasion-por-la-nautica-1.png';
-import carousel2 from '../assets/img/incio-pasion-por-la-nautica-2.png';
-import carousel3 from '../assets/img/incio-pasion-por-la-nautica-3.png';
-import carouselMobile1 from '../assets/img/incio-celular-pasion-por-la-nautica-1.png';
-import carouselMobile2 from '../assets/img/incio-celular-pasion-por-la-nautica-2.png';
-import carouselMobile3 from '../assets/img/incio-celular-pasion-por-la-nautica-3.png';
+
+import heroImage from '../assets/img/incio-pasion-por-la-nautica-1.png';
+import heroMobileImage from '../assets/img/incio-celular-pasion-por-la-nautica-1.png';
 import bannerCruceros from '../assets/img/CRUCEROS-nautica-luis-antonio-img-1.png';
 import bannerLanchas from '../assets/img/LANCHAS-nautica-luis-antonio-img-2.png';
 import bannerMotos from '../assets/img/MOTOS-nautica-luis-antonio-img-3.png';
 import bannerAccesorios from '../assets/img/ACCESORIOS-nautica-luis-antonio-img-4.png';
+import servicePainting from '../assets/img/pintura-1.png';
+import serviceMechanics from '../assets/img/mecanica-1.png';
+import serviceUpholstery from '../assets/img/loneria-tapiceria-1.png';
+import serviceElectrical from '../assets/img/electronica-electricidad-1.png';
+
+const categories = [
+  { title: 'Cruceros', category: 'cruceros', image: bannerCruceros, description: 'Confort y navegación para disfrutar cada travesía.' },
+  { title: 'Lanchas', category: 'lanchas', image: bannerLanchas, description: 'Opciones para salir al agua y vivir nuevas experiencias.' },
+  { title: 'Motos acuáticas', category: 'motos', image: bannerMotos, description: 'Potencia, libertad y diversión sobre el agua.' },
+  { title: 'Accesorios', category: 'accesorios', image: bannerAccesorios, description: 'Equipamiento y soluciones para tu embarcación.' },
+];
+
+const services = [
+  { title: 'Pintura náutica', image: servicePainting, description: 'Terminaciones y trabajos de pintura pensados para el entorno marino.' },
+  { title: 'Mecánica y service', image: serviceMechanics, description: 'Mantenimiento, diagnóstico y reparación de motores.' },
+  { title: 'Lonería y tapicería', image: serviceUpholstery, description: 'Renovación de interiores, cobertores y terminaciones.' },
+  { title: 'Electricidad y electrónica', image: serviceElectrical, description: 'Instalación y reparación de sistemas eléctricos y electrónicos.' },
+];
 
 const Home = () => {
-  const [index, setIndex] = useState(0);
-  const [products, setProducts] = useState([]);
-  const [error, setError] = useState(null);
+  const [latestProducts, setLatestProducts] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
 
-  const handleSelect = (selectedIndex) => {
-    setIndex(selectedIndex);
-  };
-
   useEffect(() => {
-    const fetchProducts = async () => {
-      setIsLoading(true);
-      try {
-        const script = document.createElement('script');
-        script.src = 'https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.3.2/papaparse.min.js';
-        script.async = true;
-        document.head.appendChild(script);
+    let isMounted = true;
 
-        script.onload = () => {
-          fetch('https://docs.google.com/spreadsheets/d/e/2PACX-1vQJhOSqtywRe4J6Tc0heKGJdKDJwk54d3STNQbWevrkXcbsu7nxWJkIgu_DOmSw0Gt299y6sA1CTw6f/pub?output=csv')
-            .then((response) => {
-              if (!response.ok) throw new Error('Error al cargar el CSV desde Google Sheets.');
-              return response.text();
-            })
-            .then((text) => {
-              window.Papa.parse(text, {
-                header: true,
-                skipEmptyLines: true,
-                complete: (result) => {
-                  const data = result.data;
-                  if (data.length === 0) {
-                    throw new Error('No se encontraron productos en el Google Sheet.');
-                  }
-
-                  const formattedProducts = data.map((item) => ({
-                    id: item.ID || '',
-                    title: item.Title || 'Sin título',
-                    images: item.Images ? item.Images.replace(/\n/g, '').split(',').filter((img) => img.trim()) : ['https://via.placeholder.com/300x200'],
-                  }));
-
-                  setProducts(formattedProducts.slice(-4).reverse());
-                  setIsLoading(false);
-                },
-                error: (error) => {
-                  throw new Error('Error al parsear el CSV: ' + error);
-                },
-              });
-            })
-            .catch((error) => {
-              throw error;
-            });
-        };
-
-        script.onerror = () => {
-          throw new Error('Error al cargar PapaParse.');
-        };
-      } catch (error) {
-        console.error('Error fetching products:', error);
-        setError(error.message);
-        setIsLoading(false);
-      }
-    };
-
-    fetchProducts();
+    loadProducts()
+      .then((products) => {
+        if (isMounted) setLatestProducts(products.slice(-3).reverse());
+      })
+      .catch((error) => {
+        console.error('No se pudieron cargar los últimos ingresos:', error);
+      })
+      .finally(() => {
+        if (isMounted) setIsLoading(false);
+      });
 
     return () => {
-      const scripts = document.querySelectorAll('script[src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.3.2/papaparse.min.js"]');
-      scripts.forEach((script) => script.remove());
+      isMounted = false;
     };
   }, []);
-
-  const sectionVariants = {
-    hidden: { opacity: 0, y: 20 },
-    visible: { opacity: 1, y: 0, transition: { duration: 0.5 } },
-  };
 
   return (
     <>
       <Helmet>
-        <title>Pasión por la Náutica</title>
-        <meta
-          name="description"
-          content="Explora Pasión por la Náutica: venta de cruceros, lanchas, motos acuáticas y accesorios. Servicios de pintura, mecánica y más en San Fernando, Buenos Aires."
-        />
-        <meta
-          name="keywords"
-          content="náutica, embarcaciones, cruceros, lanchas, motos acuáticas, pintura náutica, mecánica náutica, lonería, tapicería, San Fernando"
-        />
+        <title>Pasión por la Náutica | Embarcaciones y servicios en San Fernando</title>
+        <meta name="description" content="Venta y asesoramiento de cruceros, lanchas y motos acuáticas. Más de 40 años de experiencia en servicios náuticos en San Fernando, Buenos Aires." />
         <meta name="robots" content="index, follow" />
-        <meta name="author" content="Pasión por la Náutica" />
-        <meta property="og:title" content="Pasión por la Náutica" />
-        <meta
-          property="og:description"
-          content="Venta de cruceros, lanchas y motos acuáticas. Servicios de pintura, mecánica y más en San Fernando, Buenos Aires. ¡Contáctanos!"
-        />
-        <meta
-          property="og:image"
-          content="https://www.pasionporlanautica.com/assets/img/pasion-por-la-nautica.png"
-        />
-        <meta property="og:url" content="https://www.pasionporlanautica.com" />
+        <meta property="og:title" content="Pasión por la Náutica | Experiencia que te acompaña" />
+        <meta property="og:description" content="Embarcaciones, asesoramiento y servicios náuticos en San Fernando. Más de 40 años de experiencia." />
+        <meta property="og:image" content="https://www.pasionporlanautica.com/assets/img/pasion-por-la-nautica.png" />
+        <meta property="og:url" content="https://www.pasionporlanautica.com/" />
         <meta property="og:type" content="website" />
         <meta property="og:locale" content="es_AR" />
-        <meta name="twitter:card" content="summary_large_image" />
-        <meta name="twitter:title" content="Pasión por la Náutica" />
-        <meta
-          name="twitter:description"
-          content="Venta de cruceros, lanchas y motos acuáticas. Servicios de pintura, mecánica y más en San Fernando, Buenos Aires. ¡Contáctanos!"
-        />
-        <meta
-          name="twitter:image"
-          content="https://www.pasionporlanautica.com/assets/img/pasion-por-la-nautica.png"
-        />
-        <link rel="canonical" href="https://www.pasionporlanautica.com" />
-        <link rel="icon" type="image/png" href="/assets/img/pasionporlanauticafavicon.png" />
-        <link rel="apple-touch-icon" href="/assets/img/pasionporlanauticafavicon.png" />
+        <link rel="canonical" href="https://www.pasionporlanautica.com/" />
       </Helmet>
 
       <Header />
 
       <main>
-        {/* Carousel */}
-        <motion.section
-          className="carousel-section"
-          variants={sectionVariants}
-          initial="hidden"
-          animate="visible"
-        >
-          <Carousel activeIndex={index} onSelect={handleSelect} interval={1500} controls={false}>
-            <Carousel.Item>
-              <picture>
-                <source media="(max-width: 768px)" srcSet={carouselMobile1} />
-                <img src={carousel1} className="d-block w-100 carousel-img" alt="Venta y servicios de embarcaciones náuticas" />
-              </picture>
-            </Carousel.Item>
-            <Carousel.Item>
-              <picture>
-                <source media="(max-width: 768px)" srcSet={carouselMobile2} />
-                <img src={carousel2} className="d-block w-100 carousel-img" alt="Cruceros y lanchas en San Fernando" />
-              </picture>
-            </Carousel.Item>
-            <Carousel.Item>
-              <picture>
-                <source media="(max-width: 768px)" srcSet={carouselMobile3} />
-                <img src={carousel3} className="d-block w-100 carousel-img" alt="Motos acuáticas y accesorios náuticos" />
-              </picture>
-            </Carousel.Item>
-          </Carousel>
-        </motion.section>
-
-        {/* Welcome Message */}
-        <motion.section
-          className="welcome-section text-center py-5"
-          variants={sectionVariants}
-          initial="hidden"
-          animate="visible"
-        >
-          <div className="container">
-            <p className="welcome-text">
-              BIENVENIDO<br />
-              Mi misión es acompañarte en este proceso náutico, ya sea que estés buscando tu primer
-              barco, renovar el que tenés o simplemente explorar más sobre este maravilloso mundo de la
-              náutica.
-            </p>
+        <section className="home-hero">
+          <div className="home-hero-media">
+            <picture>
+              <source media="(max-width: 600px)" srcSet={heroMobileImage} />
+              <img src={heroImage} alt="Embarcación navegando, Pasión por la Náutica" fetchPriority="high" decoding="async" />
+            </picture>
           </div>
-        </motion.section>
-
-        {/* Banners Section */}
-        <motion.section
-          className="banners-section py-5"
-          variants={sectionVariants}
-          initial="hidden"
-          animate="visible"
-        >
-          <div className="container-fluid p-0">
-            <div className="row g-0">
-              <div className="col-lg-3 col-md-6 col-12 mb-4 text-center">
-                <Link to="/productos?category=cruceros" className="text-decoration-none">
-                  <img src={bannerCruceros} className="banner-img img-fluid" alt="Cruceros náuticos en venta" />
-                  <h3 className="banner-title mt-3">CRUCEROS</h3>
-                </Link>
+          <div className="home-hero-overlay"></div>
+          <motion.div className="home-hero-content" initial={{ opacity: 0, y: 22 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7 }}>
+            <div className="home-hero-content-inner">
+              <p className="eyebrow">Venta · Servicios · Asesoramiento náutico</p>
+              <h1>Tu próxima historia empieza <span>en el agua.</span></h1>
+              <p className="home-hero-description">
+                Encontrá tu próxima embarcación y navegá con la tranquilidad de contar con experiencia y asesoramiento en cada decisión.
+              </p>
+              <div className="hero-actions">
+                <Link to="/productos" className="button-primary">Explorar embarcaciones <i className="fas fa-arrow-right" aria-hidden="true"></i></Link>
+                <Link to="/contacto" className="button-secondary">Hacer una consulta</Link>
               </div>
-              <div className="col-lg-3 col-md-6 col-12 mb-4 text-center">
-                <Link to="/productos?category=lanchas" className="text-decoration-none">
-                  <img src={bannerLanchas} className="banner-img img-fluid" alt="Lanchas náuticas en venta" />
-                  <h3 className="banner-title mt-3">LANCHAS</h3>
-                </Link>
-              </div>
-              <div className="col-lg-3 col-md-6 col-12 mb-4 text-center">
-                <Link to="/productos?category=motos" className="text-decoration-none">
-                  <img src={bannerMotos} className="banner-img img-fluid" alt="Motos acuáticas en venta" />
-                  <h3 className="banner-title mt-3">MOTOS</h3>
-                </Link>
-              </div>
-              <div className="col-lg-3 col-md-6 col-12 mb-4 text-center">
-                <Link to="/productos?category=accesorios" className="text-decoration-none">
-                  <img src={bannerAccesorios} className="banner-img img-fluid" alt="Accesorios náuticos" />
-                  <h3 className="banner-title mt-3">ACCESORIOS</h3>
-                </Link>
+              <div className="hero-note">
+                <span className="hero-note-mark"><i className="fas fa-compass" aria-hidden="true"></i></span>
+                <span>Más de 40 años acompañando a quienes eligen vivir la náutica.</span>
               </div>
             </div>
-          </div>
-        </motion.section>
+          </motion.div>
+        </section>
 
-        {/* Últimos Ingresos */}
-        <motion.section
-          className="latest-arrivals py-5"
-          variants={sectionVariants}
-          initial="hidden"
-          animate="visible"
-        >
-          <div className="container">
-            <h2 className="text-center mb-4">Últimos ingresos</h2>
-            {isLoading ? (
-              <div className="text-center">
-                <div className="spinner-border text-primary" role="status">
-                  <span className="visually-hidden">Cargando...</span>
-                </div>
+        <section className="trust-strip" aria-label="Nuestra propuesta">
+          <div className="site-container trust-grid">
+            <div className="trust-item">
+              <span className="trust-icon"><i className="fas fa-award" aria-hidden="true"></i></span>
+              <span><strong>Más de 40 años</strong><small>Experiencia en el mundo náutico</small></span>
+            </div>
+            <div className="trust-item">
+              <span className="trust-icon"><i className="fas fa-anchor" aria-hidden="true"></i></span>
+              <span><strong>Asesoramiento integral</strong><small>Antes y después de tu compra</small></span>
+            </div>
+            <div className="trust-item">
+              <span className="trust-icon"><i className="fas fa-location-dot" aria-hidden="true"></i></span>
+              <span><strong>San Fernando</strong><small>Corazón de la náutica argentina</small></span>
+            </div>
+          </div>
+        </section>
+
+        <section className="category-section section-space">
+          <div className="site-container">
+            <div className="section-heading">
+              <p className="eyebrow">Encontrá lo que buscás</p>
+              <h2>Un mundo de opciones para navegar</h2>
+              <p>Explorá las categorías y descubrí embarcaciones y productos para tu próxima experiencia en el agua.</p>
+            </div>
+            <div className="category-grid">
+              {categories.map((category) => (
+                <Link key={category.category} to={'/productos?category=' + category.category} className="category-card" aria-label={'Ver ' + category.title}>
+                  <img src={category.image} alt={category.title} loading="lazy" decoding="async" />
+                  <span className="category-card-content">
+                    <small>Explorar categoría</small>
+                    <strong>{category.title}<i className="fas fa-arrow-right" aria-hidden="true"></i></strong>
+                  </span>
+                </Link>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section className="latest-section section-space">
+          <div className="site-container">
+            <div className="section-head-row">
+              <div className="section-heading">
+                <p className="eyebrow">Novedades del catálogo</p>
+                <h2>Últimos ingresos</h2>
+                <p>Conocé las embarcaciones que se incorporaron recientemente.</p>
               </div>
-            ) : error ? (
-              <div className="alert alert-danger text-center">
-                Error al cargar los productos: {error}. Por favor, verifica el Google Sheet.
-              </div>
-            ) : (
-              <div className="row" id="latestProducts">
-                {products.map((product) => (
-                  <div key={product.id} className="col-lg-3 col-md-3 col-12 mb-4">
-                    <div className="card h-100" style={{ cursor: 'pointer' }}>
-                      <img
-                        src={product.images[0]?.trim() || 'https://via.placeholder.com/300x200'}
-                        className="card-img-top"
-                        alt={product.title}
-                      />
-                      <div className="card-body d-flex flex-column">
-                        <h5 className="card-title">{product.title}</h5>
-                        <Link
-                          to={`/productos?id=${product.id}`}
-                          className="btn ver-mas-btn mt-auto"
-                          style={{ backgroundColor: '#01497C', color: '#FFFFFF' }}
-                        >
-                          Ver más
-                        </Link>
+              <Link to="/productos" className="text-link">Ver todo el catálogo <i className="fas fa-arrow-right" aria-hidden="true"></i></Link>
+            </div>
+
+            <div className="boat-grid">
+              {isLoading ? (
+                <div className="catalog-empty">Estamos cargando los últimos ingresos…</div>
+              ) : latestProducts.length ? (
+                latestProducts.map((product) => (
+                  <article className="boat-card" key={product.id}>
+                    <Link to={'/productos?category=' + product.category + '&id=' + encodeURIComponent(product.id)} aria-label={'Ver ' + product.title}>
+                      <div className="boat-card-image">
+                        {product.images[0] ? <img src={product.images[0]} alt={product.title} loading="lazy" decoding="async" /> : <img src={bannerCruceros} alt="" loading="lazy" />}
                       </div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-        </motion.section>
-
-        {/* Services Section */}
-        <motion.section
-          className="services-section py-5"
-          variants={sectionVariants}
-          initial="hidden"
-          animate="visible"
-        >
-          <div className="container">
-            <div className="row text-center">
-              <div className="col-lg-3 col-md-6 col-6 mb-4">
-                <div className="service-item">
-                  <span className="service-icon">🎨</span>
-                  <h3 className="service-title mt-3">PINTURA</h3>
-                </div>
-              </div>
-              <div className="col-lg-3 col-md-6 col-6 mb-4">
-                <div className="service-item">
-                  <span className="service-icon">⚙️</span>
-                  <h3 className="service-title mt-3">SERVICE Y REPARACIONES</h3>
-                </div>
-              </div>
-              <div className="col-lg-3 col-md-6 col-6 mb-4">
-                <div className="service-item">
-                  <span className="service-icon">🧵</span>
-                  <h3 className="service-title mt-3">LONERÍA Y TAPICERÍA</h3>
-                </div>
-              </div>
-              <div className="col-lg-3 col-md-6 col-6 mb-4">
-                <div className="service-item">
-                  <span className="service-icon">📱</span>
-                  <h3 className="service-title mt-3">ASESORAMIENTO</h3>
-                </div>
-              </div>
+                      <div className="boat-card-body">
+                        <span className="boat-card-category">{product.category || 'Embarcación'}</span>
+                        <h3>{product.title}</h3>
+                        <span className="boat-card-link">Ver embarcación <i className="fas fa-arrow-right" aria-hidden="true"></i></span>
+                      </div>
+                    </Link>
+                  </article>
+                ))
+              ) : (
+                <div className="catalog-empty">Estamos actualizando los ingresos. Escribinos y te contamos qué opciones hay disponibles.</div>
+              )}
             </div>
           </div>
-        </motion.section>
+        </section>
 
-        {/* YouTube Video */}
-        <motion.section
-          className="video-section"
-          variants={sectionVariants}
-          initial="hidden"
-          animate="visible"
-        >
-          <div className="container-fluid p-0">
-            <div className="video-wrapper">
+        <section className="services-section section-space">
+          <div className="site-container">
+            <div className="section-heading">
+              <p className="eyebrow">Cuidado y experiencia</p>
+              <h2>Todo para disfrutar tu embarcación</h2>
+              <p>Una mirada integral de la náutica: trabajos, mantenimiento y asesoramiento para que puedas enfocarte en navegar.</p>
+            </div>
+            <div className="services-grid">
+              {services.map((service) => (
+                <article className="service-card" key={service.title}>
+                  <img src={service.image} alt={service.title} loading="lazy" decoding="async" />
+                  <div className="service-card-body">
+                    <h3>{service.title}</h3>
+                    <p>{service.description}</p>
+                  </div>
+                </article>
+              ))}
+            </div>
+            <div className="text-center mt-5">
+              <Link to="/nuestros-trabajos" className="button-primary">Conocé nuestros servicios <i className="fas fa-arrow-right" aria-hidden="true"></i></Link>
+            </div>
+          </div>
+        </section>
+
+        <section className="video-section">
+          <div className="site-container">
+            <div className="section-heading">
+              <p className="eyebrow">Pasión por navegar</p>
+              <h2>La náutica se vive, se comparte y se disfruta</h2>
+              <p>Acercate a este mundo y conocé más sobre nuestra propuesta.</p>
+            </div>
+            <div className="video-frame">
               <iframe
-                src="https://www.youtube.com/embed/3J9yc-VdUkU?autoplay=1&mute=1&loop=1&playlist=3J9yc-VdUkU"
-                title="Video de Pasión por la Náutica"
+                src="https://www.youtube-nocookie.com/embed/3J9yc-VdUkU"
+                title="Pasión por la Náutica"
+                loading="lazy"
+                referrerPolicy="strict-origin-when-cross-origin"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                 allowFullScreen
               ></iframe>
             </div>
           </div>
-        </motion.section>
+        </section>
+
+        <section className="section-space-sm">
+          <div className="site-container text-center">
+            <p className="eyebrow">Estamos para ayudarte</p>
+            <div className="section-heading">
+              <h2>¿Estás pensando en tu próxima embarcación?</h2>
+              <p>Contanos qué estás buscando. Te acompañamos con experiencia y asesoramiento personalizado.</p>
+            </div>
+            <Link to="/contacto" className="button-primary">Conversemos <i className="fas fa-arrow-right" aria-hidden="true"></i></Link>
+          </div>
+        </section>
       </main>
 
       <Footer />
