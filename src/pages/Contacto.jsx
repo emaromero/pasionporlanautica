@@ -12,7 +12,7 @@ const Contacto = () => {
     phone: '',
     message: '',
   });
-  const [formStatus, setFormStatus] = useState('');
+  const [formStatus, setFormStatus] = useState(null);
 
   const handleChange = (event) => {
     const field = event.target.name;
@@ -34,9 +34,9 @@ const Contacto = () => {
     const whatsappWindow = window.open(whatsappUrl, '_blank');
     if (whatsappWindow) {
       whatsappWindow.opener = null;
-      setFormStatus('Se abrió WhatsApp con tu consulta preparada. Revisá el mensaje y presioná Enviar para contactarnos.');
+      setFormStatus({ type: 'success', message: 'Se abrió WhatsApp con tu consulta preparada. Revisá el mensaje y presioná Enviar para contactarnos.' });
     } else {
-      setFormStatus('El navegador bloqueó la nueva pestaña. Permití las ventanas emergentes para abrir WhatsApp y enviar tu consulta.');
+      setFormStatus({ type: 'warning', message: 'El navegador bloqueó la nueva pestaña. Permití las ventanas emergentes para abrir WhatsApp y enviar tu consulta.' });
     }
   };
 
@@ -121,7 +121,7 @@ const Contacto = () => {
                 </div>
               </form>
 
-              {formStatus && <p className="alert alert-success mt-3 mb-0" role="status">{formStatus}</p>}
+              {formStatus && <p className={`alert alert-${formStatus.type} mt-3 mb-0`} role="status">{formStatus.message}</p>}
             </div>
           </div>
         </section>
