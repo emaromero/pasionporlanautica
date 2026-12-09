@@ -1080,12 +1080,18 @@ main {
   background: #fff;
 }
 
+.about-section h1,
 .about-section h2,
 .experience-section h2,
 .work-title {
   color: var(--navy);
   font-weight: 800;
   letter-spacing: -0.04em;
+}
+
+.about-section h1 {
+  font-size: clamp(30px, 4vw, 42px);
+  line-height: 1.15;
 }
 
 .about-section p,
