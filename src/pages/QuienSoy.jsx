@@ -24,6 +24,14 @@ const QuienSoy = () => {
       <Header />
 
       <main>
+        <section className="page-hero">
+          <div className="site-container">
+            <p className="eyebrow">Una vida dedicada a la náutica</p>
+            <h1>Experiencia que se construye navegando</h1>
+            <p>Conocé la historia, el oficio y la pasión que están detrás de Pasión por la Náutica.</p>
+          </div>
+        </section>
+
         <section className="about-section section-space">
           <div className="site-container">
             <div className="row align-items-center g-5">
@@ -31,7 +39,7 @@ const QuienSoy = () => {
                 <img src={aboutImage} className="img-fluid" alt="Embarcación de la selección de Pasión por la Náutica" loading="lazy" />
               </div>
               <div className="col-lg-6">
-                <h1 className="mb-4">Te cuento quién soy</h1>
+                <h2 className="mb-4">Te cuento quién soy</h2>
                 <p>
                   Con más de 40 años de experiencia en el apasionante mundo de la náutica, he dedicado mi vida a perfeccionar cada área que compone este universo. Desde la construcción de embarcaciones hasta su mantenimiento integral, mi recorrido abarca un conocimiento profundo y práctico en carpintería naval, pintura, electricidad, mecánica y más.
                 </p>
