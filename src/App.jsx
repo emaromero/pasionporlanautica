@@ -1,16 +1,18 @@
+import { lazy, Suspense } from 'react';
 import { Routes, Route, Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import Home from './pages/Home';
-import Productos from './pages/Productos';
-import Contacto from './pages/Contacto';
-import QuienSoy from './pages/QuienSoy';
-import NuestrosTrabajos from './pages/NuestrosTrabajos';
+const Productos = lazy(() => import('./pages/Productos'));
+const Contacto = lazy(() => import('./pages/Contacto'));
+const QuienSoy = lazy(() => import('./pages/QuienSoy'));
+const NuestrosTrabajos = lazy(() => import('./pages/NuestrosTrabajos'));
 import Header from './components/Header';
 import Footer from './components/Footer';
 import WhatsAppButton from './components/WhatsAppButton';
 
 function App() {
   return (
+    <Suspense fallback={<main className="loading-state" role="status">Cargando página…</main>}>
     <Routes>
       <Route path="/" element={<Home />} />
       <Route path="/productos" element={<Productos />} />
@@ -19,6 +21,7 @@ function App() {
       <Route path="/nuestros-trabajos" element={<NuestrosTrabajos />} />
       <Route path="*" element={<NotFound />} />
     </Routes>
+    </Suspense>
   );
 }
 
