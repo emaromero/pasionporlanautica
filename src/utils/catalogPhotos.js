@@ -1,5 +1,11 @@
 import mediterranean440 from '../assets/web/mediterranean-440.webp';
 import mediterranean440Card from '../assets/web/mediterranean-440-card.webp';
+import yamahaPhoto1 from '../assets/web/yamaha-vx-deluxe-01.webp';
+import yamahaPhoto2 from '../assets/web/yamaha-vx-deluxe-02.webp';
+import yamahaPhoto3 from '../assets/web/yamaha-vx-deluxe-03.webp';
+import yamahaPhoto4 from '../assets/web/yamaha-vx-deluxe-04.webp';
+import yamahaPhoto5 from '../assets/web/yamaha-vx-deluxe-05.webp';
+import yamahaCard from '../assets/web/yamaha-vx-deluxe-card.webp';
 
 const mediterranean380 = [
   require('../assets/img/Lancha Crucero Mediterranean 380 Offshore 2x Yamaha 300 Hp/1.webp'),
@@ -57,6 +63,11 @@ const recoveredPhotos = {
   '/QxXhTHwr/8.webp': segue43[7],
   '/gkNdqGbL/9.webp': segue43[8],
   '/cHPBYHQS/0.jpg': mediterranean440,
+  '/cH9D6gym/1-Yamaha-Wave-Runner-VX-Deluxe-1100.png': yamahaPhoto1,
+  '/0NCXRXVh/3.png': yamahaPhoto2,
+  '/W3bW2mKz/Yamaha-Wave-Runner-VX-Deluxe-1100-2.png': yamahaPhoto3,
+  '/SK41PbfW/Yamaha-Wave-Runner-VX-Deluxe-1100-3.png': yamahaPhoto4,
+  '/qvyZQvyJ/Yamaha-Wave-Runner-VX-Deluxe-1100-4.png': yamahaPhoto5,
 };
 
 export function catalogPhotos(source = '') {
@@ -67,6 +78,11 @@ export function catalogPhotos(source = '') {
   }).filter(Boolean);
 }
 
+const cardByCover = new Map([
+  [mediterranean440, mediterranean440Card],
+  [yamahaPhoto1, yamahaCard],
+]);
+
 export function catalogCover(images) {
-  return images[0] === mediterranean440 ? mediterranean440Card : images[0];
+  return cardByCover.get(images[0]) || images[0];
 }
