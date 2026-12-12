@@ -1,3 +1,5 @@
+import { catalogPhotos } from './catalogPhotos';
+
 const CATALOG_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQJhOSqtywRe4J6Tc0heKGJdKDJwk54d3STNQbWevrkXcbsu7nxWJkIgu_DOmSw0Gt299y6sA1CTw6f/pub?output=csv';
 
 export function parseCSV(source) {
@@ -82,9 +84,7 @@ export async function loadProducts() {
       title: item.Title || 'Embarcación sin título',
       category: (item.Category || '').toLowerCase().trim(),
       description: item.Description || '',
-      images: item.Images
-        ? item.Images.replace(/\r/g, '').split(',').map((image) => image.trim()).filter(Boolean)
-        : [],
+      images: catalogPhotos(item.Images),
       brand: item.Brand || '',
       model: item.Model || '',
       year: item.Year || '',

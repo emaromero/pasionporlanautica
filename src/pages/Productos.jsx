@@ -3,14 +3,10 @@ import { Helmet } from 'react-helmet-async';
 import { Link, useSearchParams } from 'react-router-dom';
 import Header from '../components/Header';
 import Footer from '../components/Footer';
+import BoatPhoto from '../components/BoatPhoto';
 import WhatsAppButton from '../components/WhatsAppButton';
 import { loadProducts } from '../utils/catalog';
 import '../styles/styles.css';
-
-import fallbackCruceros from '../assets/img/CRUCEROS-nautica-luis-antonio-img-1.png';
-import fallbackLanchas from '../assets/img/LANCHAS-nautica-luis-antonio-img-2.png';
-import fallbackMotos from '../assets/img/MOTOS-nautica-luis-antonio-img-3.png';
-import fallbackAccesorios from '../assets/img/ACCESORIOS-nautica-luis-antonio-img-4.png';
 
 const categories = [
   { id: 'all', label: 'Todas' },
@@ -19,13 +15,6 @@ const categories = [
   { id: 'motos', label: 'Motos acuáticas' },
   { id: 'accesorios', label: 'Accesorios' },
 ];
-
-const fallbackByCategory = {
-  cruceros: fallbackCruceros,
-  lanchas: fallbackLanchas,
-  motos: fallbackMotos,
-  accesorios: fallbackAccesorios,
-};
 
 const categoryLabel = (category) => {
   const found = categories.find((item) => item.id === category);
@@ -43,14 +32,6 @@ const cleanDescription = (description) => (description || '')
   .trim();
 
 const normalize = (value) => String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
-const imageError = (event) => {
-  const img = event.currentTarget;
-  if (!img.dataset.failed) {
-    img.dataset.failed = 'true';
-    img.src = fallbackCruceros;
-  }
-};
-
 const Products = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const [products, setProducts] = useState([]);
@@ -153,7 +134,7 @@ const Products = () => {
     : 'https://www.pasionporlanautica.com/productos';
 
   const renderDetails = (product) => {
-    const images = product.images.length ? product.images : [fallbackByCategory[product.category] || fallbackCruceros];
+    const images = product.images;
     const specs = [
       ['Marca', product.brand],
       ['Modelo', product.model],
@@ -180,22 +161,28 @@ const Products = () => {
 
           <div className="product-detail-layout">
             <div>
-              <button type="button" className="product-gallery-main gallery-launch" onClick={() => gallery.current?.showModal()} aria-label="Ampliar fotografía">
-                <img src={images[selectedImage] || images[0]} alt={product.title + ' - fotografía ' + (selectedImage + 1)} onError={imageError} />
-                <span className="gallery-expand">Ampliar · {selectedImage + 1}/{images.length}</span>
-              </button>
-              <dialog ref={gallery} className="boat-lightbox" onKeyDown={event => {
-                if (event.key === 'ArrowRight') setSelectedImage(i => (i + 1) % images.length);
-                if (event.key === 'ArrowLeft') setSelectedImage(i => (i + images.length - 1) % images.length);
-              }}>
-                <button type="button" className="gallery-close" onClick={() => gallery.current.close()} aria-label="Cerrar galería">×</button>
-                <img src={images[selectedImage] || images[0]} alt={product.title} onError={imageError} />
-                <div className="gallery-controls">
-                  <button type="button" onClick={() => setSelectedImage(i => (i + images.length - 1) % images.length)} aria-label="Foto anterior">←</button>
-                  <span>{selectedImage + 1} / {images.length}</span>
-                  <button type="button" onClick={() => setSelectedImage(i => (i + 1) % images.length)} aria-label="Foto siguiente">→</button>
-                </div>
-              </dialog>
+              {images.length ? (
+                <>
+                  <button type="button" className="product-gallery-main gallery-launch" onClick={() => gallery.current?.showModal()} aria-label="Ampliar fotografía">
+                    <BoatPhoto src={images[selectedImage] || images[0]} alt={product.title + ' - fotografía ' + (selectedImage + 1)} />
+                    <span className="gallery-expand">Ampliar · {selectedImage + 1}/{images.length}</span>
+                  </button>
+                  <dialog ref={gallery} className="boat-lightbox" onKeyDown={event => {
+                    if (event.key === 'ArrowRight') setSelectedImage(i => (i + 1) % images.length);
+                    if (event.key === 'ArrowLeft') setSelectedImage(i => (i + images.length - 1) % images.length);
+                  }}>
+                    <button type="button" className="gallery-close" onClick={() => gallery.current.close()} aria-label="Cerrar galería">×</button>
+                    <BoatPhoto src={images[selectedImage] || images[0]} alt={product.title} />
+                    <div className="gallery-controls">
+                      <button type="button" onClick={() => setSelectedImage(i => (i + images.length - 1) % images.length)} aria-label="Foto anterior">←</button>
+                      <span>{selectedImage + 1} / {images.length}</span>
+                      <button type="button" onClick={() => setSelectedImage(i => (i + 1) % images.length)} aria-label="Foto siguiente">→</button>
+                    </div>
+                  </dialog>
+                </>
+              ) : (
+                <div className="product-gallery-main"><BoatPhoto /></div>
+              )}
               {images.length > 1 && (
                 <div className="product-gallery-thumbs" aria-label="Más fotografías de la embarcación">
                   {images.map((image, index) => (
@@ -207,7 +194,7 @@ const Products = () => {
                       aria-label={'Ver fotografía ' + (index + 1)}
                       aria-pressed={selectedImage === index}
                     >
-                      <img src={image} alt="" loading="lazy" />
+                      <BoatPhoto src={image} alt="" loading="lazy" />
                     </button>
                   ))}
                 </div>
@@ -243,7 +230,7 @@ const Products = () => {
                 <h2 className="h5">También te puede interesar</h2>
                 {products.filter(p => p.id !== product.id && p.category === product.category).slice(0,3).map(p => (
                   <Link key={p.id} to={'/productos?id=' + encodeURIComponent(p.id)} className="related-boat">
-                    <img src={p.images[0] || fallbackByCategory[p.category] || fallbackCruceros} alt="" loading="lazy" onError={imageError} />
+                    <BoatPhoto src={p.images[0]} alt="" loading="lazy" />
                     <span>{p.title}</span>
                     <i className="fas fa-arrow-right" aria-hidden="true"></i>
                   </Link>
@@ -334,13 +321,7 @@ const Products = () => {
                 {filteredProducts.map((product) => (
                   <Link to={'/productos?id=' + encodeURIComponent(product.id)} className="boat-card" key={product.id}>
                     <div className="boat-card-image">
-                      <img
-                        src={product.images[0] || fallbackByCategory[product.category] || fallbackCruceros}
-                        alt={product.title}
-                        loading="lazy"
-                        decoding="async"
-                        onError={imageError}
-                      />
+                      <BoatPhoto src={product.images[0]} alt={product.title} loading="lazy" />
                     </div>
                     <div className="boat-card-body">
                       <span className="boat-card-category">{categoryLabel(product.category)}</span>

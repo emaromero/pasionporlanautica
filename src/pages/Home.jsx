@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import Header from '../components/Header';
 import Footer from '../components/Footer';
+import BoatPhoto from '../components/BoatPhoto';
 import WhatsAppButton from '../components/WhatsAppButton';
 import { loadProducts } from '../utils/catalog';
 import '../styles/styles.css';
@@ -158,7 +159,7 @@ const Home = () => {
                   <article className="boat-card" key={product.id}>
                     <Link to={'/productos?category=' + product.category + '&id=' + encodeURIComponent(product.id)} aria-label={'Ver ' + product.title}>
                       <div className="boat-card-image">
-                        {product.images[0] ? <img src={product.images[0]} alt={product.title} loading="lazy" decoding="async" /> : <img src={bannerCruceros} alt="" loading="lazy" />}
+                        <BoatPhoto src={product.images[0]} alt={product.title} loading="lazy" />
                       </div>
                       <div className="boat-card-body">
                         <span className="boat-card-category">{product.category || 'Embarcación'}</span>
