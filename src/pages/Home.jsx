@@ -9,22 +9,26 @@ import WhatsAppButton from '../components/WhatsAppButton';
 import { loadProducts } from '../utils/catalog';
 import '../styles/styles.css';
 
-import heroImage from '../assets/img/incio-pasion-por-la-nautica-1.png';
-import heroMobileImage from '../assets/img/incio-celular-pasion-por-la-nautica-1.png';
-import bannerCruceros from '../assets/img/CRUCEROS-nautica-luis-antonio-img-1.png';
-import bannerLanchas from '../assets/img/LANCHAS-nautica-luis-antonio-img-2.png';
-import bannerMotos from '../assets/img/MOTOS-nautica-luis-antonio-img-3.png';
-import bannerAccesorios from '../assets/img/ACCESORIOS-nautica-luis-antonio-img-4.png';
-import servicePainting from '../assets/img/pintura-1.png';
-import serviceMechanics from '../assets/img/mecanica-1.png';
-import serviceUpholstery from '../assets/img/loneria-tapiceria-1.png';
-import serviceElectrical from '../assets/img/electronica-electricidad-1.png';
+import heroImage from '../assets/web/hero-desktop.webp';
+import heroMobileImage from '../assets/web/hero-mobile.webp';
+import bannerCrucerosSmall from '../assets/web/cruceros-720.webp';
+import bannerCruceros from '../assets/web/cruceros-1200.webp';
+import bannerLanchasSmall from '../assets/web/lanchas-720.webp';
+import bannerLanchas from '../assets/web/lanchas-1200.webp';
+import bannerMotosSmall from '../assets/web/motos-720.webp';
+import bannerMotos from '../assets/web/motos-1200.webp';
+import bannerAccesoriosSmall from '../assets/web/accesorios-720.webp';
+import bannerAccesorios from '../assets/web/accesorios-1200.webp';
+import servicePainting from '../assets/web/pintura.webp';
+import serviceMechanics from '../assets/web/mecanica.webp';
+import serviceUpholstery from '../assets/web/loneria.webp';
+import serviceElectrical from '../assets/web/electricidad.webp';
 
 const categories = [
-  { title: 'Cruceros', category: 'cruceros', image: bannerCruceros, description: 'Confort y navegación para disfrutar cada travesía.' },
-  { title: 'Lanchas', category: 'lanchas', image: bannerLanchas, description: 'Opciones para salir al agua y vivir nuevas experiencias.' },
-  { title: 'Motos acuáticas', category: 'motos', image: bannerMotos, description: 'Potencia, libertad y diversión sobre el agua.' },
-  { title: 'Accesorios', category: 'accesorios', image: bannerAccesorios, description: 'Equipamiento y soluciones para tu embarcación.' },
+  { title: 'Cruceros', category: 'cruceros', image: bannerCruceros, imageSmall: bannerCrucerosSmall, description: 'Confort y navegación para disfrutar cada travesía.' },
+  { title: 'Lanchas', category: 'lanchas', image: bannerLanchas, imageSmall: bannerLanchasSmall, description: 'Opciones para salir al agua y vivir nuevas experiencias.' },
+  { title: 'Motos acuáticas', category: 'motos', image: bannerMotos, imageSmall: bannerMotosSmall, description: 'Potencia, libertad y diversión sobre el agua.' },
+  { title: 'Accesorios', category: 'accesorios', image: bannerAccesorios, imageSmall: bannerAccesoriosSmall, description: 'Equipamiento y soluciones para tu embarcación.' },
 ];
 
 const services = [
@@ -129,7 +133,14 @@ const Home = () => {
             <div className="category-grid">
               {categories.map((category) => (
                 <Link key={category.category} to={'/productos?category=' + category.category} className="category-card" aria-label={'Ver ' + category.title}>
-                  <img src={category.image} alt={category.title} loading="lazy" decoding="async" />
+                  <img
+                    src={category.imageSmall}
+                    srcSet={`${category.imageSmall} 720w, ${category.image} 1200w`}
+                    sizes="(max-width: 600px) calc(100vw - 32px), (max-width: 1050px) 50vw, 300px"
+                    alt={category.title}
+                    loading="lazy"
+                    decoding="async"
+                  />
                   <span className="category-card-content">
                     <small>Explorar categoría</small>
                     <strong>{category.title}<i className="fas fa-arrow-right" aria-hidden="true"></i></strong>
