@@ -1,0 +1,11 @@
+# Pasión por la Náutica
+
+> Venta de embarcaciones, asesoramiento y servicios náuticos en San Fernando, Buenos Aires, Argentina.
+
+## Páginas principales
+
+- [Inicio](https://www.pasionporlanautica.com/): Presentación del negocio y últimos ingresos.
+- [Catálogo de embarcaciones](https://www.pasionporlanautica.com/productos): Cruceros, lanchas, motos acuáticas y accesorios. Consultá cada ficha para ver sus características.
+- [Nuestros trabajos](https://www.pasionporlanautica.com/nuestros-trabajos): Servicios de pintura, mecánica, electricidad, electrónica, lonería y tapicería náutica.
+- [Quién soy](https://www.pasionporlanautica.com/quien-soy): Trayectoria de Luis Antonio en el sector náutico.
+- [Contacto](https://www.pasionporlanautica.com/contacto): Canales oficiales para consultar disponibilidad y servicios.
