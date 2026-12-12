@@ -1,4 +1,4 @@
-import { catalogPhotos } from './catalogPhotos';
+import { catalogCover, catalogPhotos } from './catalogPhotos';
 
 const CATALOG_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQJhOSqtywRe4J6Tc0heKGJdKDJwk54d3STNQbWevrkXcbsu7nxWJkIgu_DOmSw0Gt299y6sA1CTw6f/pub?output=csv';
 
@@ -79,26 +79,30 @@ export async function loadProducts() {
       throw new Error('El catálogo no tiene embarcaciones disponibles para mostrar.');
     }
 
-    const products = rows.map((item, index) => ({
-      id: item.ID || String(index + 1),
-      title: item.Title || 'Embarcación sin título',
-      category: (item.Category || '').toLowerCase().trim(),
-      description: item.Description || '',
-      images: catalogPhotos(item.Images),
-      brand: item.Brand || '',
-      model: item.Model || '',
-      year: item.Year || '',
-      engineYear: item.EngineYear || '',
-      engineType: item.EngineType || '',
-      engineBrand: item.EngineBrand || '',
-      engineCount: item.EngineCount || '',
-      power: item.Power || '',
-      usageHours: item.UsageHours || '',
-      fuelCapacity: item.FuelCapacity || '',
-      material: item.Material || '',
-      beam: item.Beam || '',
-      length: item.Length || '',
-    }));
+    const products = rows.map((item, index) => {
+      const images = catalogPhotos(item.Images);
+      return {
+        id: item.ID || String(index + 1),
+        title: item.Title || 'Embarcación sin título',
+        category: (item.Category || '').toLowerCase().trim(),
+        description: item.Description || '',
+        images,
+        coverImage: catalogCover(images),
+        brand: item.Brand || '',
+        model: item.Model || '',
+        year: item.Year || '',
+        engineYear: item.EngineYear || '',
+        engineType: item.EngineType || '',
+        engineBrand: item.EngineBrand || '',
+        engineCount: item.EngineCount || '',
+        power: item.Power || '',
+        usageHours: item.UsageHours || '',
+        fuelCapacity: item.FuelCapacity || '',
+        material: item.Material || '',
+        beam: item.Beam || '',
+        length: item.Length || '',
+      };
+    });
 
     cachedProducts = products;
     cacheTimestamp = Date.now();

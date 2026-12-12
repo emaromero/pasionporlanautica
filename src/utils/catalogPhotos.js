@@ -1,4 +1,5 @@
-import mediterranean440 from '../assets/img/Crucero-Lancha-OffShore-Mediterranean-440-Volvo 2 X 300 Hp.png';
+import mediterranean440 from '../assets/web/mediterranean-440.webp';
+import mediterranean440Card from '../assets/web/mediterranean-440-card.webp';
 
 const mediterranean380 = [
   require('../assets/img/Lancha Crucero Mediterranean 380 Offshore 2x Yamaha 300 Hp/1.webp'),
@@ -64,4 +65,8 @@ export function catalogPhotos(source = '') {
     const postimagesPath = /^https?:\/\/i\.postimg\.(?:cc|org)(\/[^?#]*)/i.exec(url);
     return postimagesPath ? recoveredPhotos[postimagesPath[1]] : url;
   }).filter(Boolean);
+}
+
+export function catalogCover(images) {
+  return images[0] === mediterranean440 ? mediterranean440Card : images[0];
 }

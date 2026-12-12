@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { Link } from 'react-router-dom';
-import { motion } from 'framer-motion';
 import Header from '../components/Header';
 import Footer from '../components/Footer';
 import BoatPhoto from '../components/BoatPhoto';
@@ -41,6 +40,7 @@ const services = [
 const Home = () => {
   const [latestProducts, setLatestProducts] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [isVideoPlaying, setIsVideoPlaying] = useState(false);
 
   useEffect(() => {
     let isMounted = true;
@@ -87,7 +87,7 @@ const Home = () => {
             </picture>
           </div>
           <div className="home-hero-overlay"></div>
-          <motion.div className="home-hero-content" initial={{ opacity: 0, y: 22 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7 }}>
+          <div className="home-hero-content">
             <div className="home-hero-content-inner">
               <p className="eyebrow">Venta · Servicios · Asesoramiento náutico</p>
               <h1>Tu próxima historia empieza <span>en el agua.</span></h1>
@@ -103,7 +103,7 @@ const Home = () => {
                 <span>Más de 40 años acompañando a quienes eligen vivir la náutica.</span>
               </div>
             </div>
-          </motion.div>
+          </div>
         </section>
 
         <section className="trust-strip" aria-label="Nuestra propuesta">
@@ -170,7 +170,7 @@ const Home = () => {
                   <article className="boat-card" key={product.id}>
                     <Link to={'/productos?category=' + product.category + '&id=' + encodeURIComponent(product.id)} aria-label={'Ver ' + product.title}>
                       <div className="boat-card-image">
-                        <BoatPhoto src={product.images[0]} alt={product.title} loading="lazy" />
+                        <BoatPhoto src={product.coverImage} alt={product.title} loading="lazy" />
                       </div>
                       <div className="boat-card-body">
                         <span className="boat-card-category">{product.category || 'Embarcación'}</span>
@@ -219,14 +219,21 @@ const Home = () => {
               <p>Acercate a este mundo y conocé más sobre nuestra propuesta.</p>
             </div>
             <div className="video-frame">
-              <iframe
-                src="https://www.youtube-nocookie.com/embed/3J9yc-VdUkU"
-                title="Pasión por la Náutica"
-                loading="lazy"
-                referrerPolicy="strict-origin-when-cross-origin"
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                allowFullScreen
-              ></iframe>
+              {isVideoPlaying ? (
+                <iframe
+                  ref={(player) => player?.focus()}
+                  src="https://www.youtube-nocookie.com/embed/3J9yc-VdUkU?autoplay=1"
+                  title="Video de Pasión por la Náutica"
+                  referrerPolicy="strict-origin-when-cross-origin"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                  allowFullScreen
+                />
+              ) : (
+                <button type="button" className="video-play" onClick={() => setIsVideoPlaying(true)}>
+                  <span className="video-play-icon" aria-hidden="true">▶</span>
+                  Reproducir video
+                </button>
+              )}
             </div>
           </div>
         </section>

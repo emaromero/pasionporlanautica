@@ -61,3 +61,14 @@ test('rejects blank contact details and keeps the encoded WhatsApp link when the
   );
   expect(open).toHaveBeenCalledWith(url.href, '_blank');
 });
+
+test('loads the video player only after the visitor presses play', async () => {
+  renderPage('/');
+  await screen.findByText(/Estamos actualizando los ingresos/);
+  expect(screen.queryByTitle('Video de Pasión por la Náutica')).not.toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: 'Reproducir video' }));
+  expect(screen.getByTitle('Video de Pasión por la Náutica')).toHaveAttribute(
+    'src',
+    'https://www.youtube-nocookie.com/embed/3J9yc-VdUkU?autoplay=1'
+  );
+});

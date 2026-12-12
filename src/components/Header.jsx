@@ -20,7 +20,7 @@ const Header = () => {
     <header className="site-header">
       <div className="site-container header-main">
         <NavLink to="/" className="brand-link" onClick={closeMenu} aria-label="Pasión por la Náutica, inicio">
-          <img src={logo} alt="Pasión por la Náutica" className="brand-logo" />
+          <img src={logo} alt="Pasión por la Náutica" width="575" height="230" className="brand-logo" />
         </NavLink>
 
         <button

@@ -7,7 +7,7 @@ const Footer = () => {
       <div className="site-container footer-main">
         <div className="footer-brand">
           <NavLink to="/" aria-label="Pasión por la Náutica, inicio">
-            <img src={footerLogo} alt="Pasión por la Náutica" loading="lazy" />
+            <img src={footerLogo} alt="Pasión por la Náutica" width="575" height="230" loading="lazy" />
           </NavLink>
           <p>Experiencia, asesoramiento y servicios para acompañarte en cada etapa de tu vida náutica.</p>
           <div className="social-icons" aria-label="Redes sociales">

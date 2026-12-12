@@ -230,7 +230,7 @@ const Products = () => {
                 <h2 className="h5">También te puede interesar</h2>
                 {products.filter(p => p.id !== product.id && p.category === product.category).slice(0,3).map(p => (
                   <Link key={p.id} to={'/productos?id=' + encodeURIComponent(p.id)} className="related-boat">
-                    <BoatPhoto src={p.images[0]} alt="" loading="lazy" />
+                    <BoatPhoto src={p.coverImage} alt="" loading="lazy" />
                     <span>{p.title}</span>
                     <i className="fas fa-arrow-right" aria-hidden="true"></i>
                   </Link>
@@ -321,7 +321,7 @@ const Products = () => {
                 {filteredProducts.map((product) => (
                   <Link to={'/productos?id=' + encodeURIComponent(product.id)} className="boat-card" key={product.id}>
                     <div className="boat-card-image">
-                      <BoatPhoto src={product.images[0]} alt={product.title} loading="lazy" />
+                      <BoatPhoto src={product.coverImage} alt={product.title} loading="lazy" />
                     </div>
                     <div className="boat-card-body">
                       <span className="boat-card-category">{categoryLabel(product.category)}</span>
