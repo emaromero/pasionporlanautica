@@ -2,13 +2,14 @@ import { lazy, Suspense } from 'react';
 import { Routes, Route, Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import Home from './pages/Home';
+import Header from './components/Header';
+import Footer from './components/Footer';
+import WhatsAppButton from './components/WhatsAppButton';
+
 const Productos = lazy(() => import('./pages/Productos'));
 const Contacto = lazy(() => import('./pages/Contacto'));
 const QuienSoy = lazy(() => import('./pages/QuienSoy'));
 const NuestrosTrabajos = lazy(() => import('./pages/NuestrosTrabajos'));
-import Header from './components/Header';
-import Footer from './components/Footer';
-import WhatsAppButton from './components/WhatsAppButton';
 
 function App() {
   return (
